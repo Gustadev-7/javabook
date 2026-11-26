@@ -1,0 +1,14 @@
+# Guias de aprendizado
+
+Os guias ajudam os alunos a entender os conceitos que aparecem ao desenvolver o JavaBook e a explicá-los na apresentação. Escreva em português e use exemplos do próprio projeto.
+
+## Como escrever um guia
+
+1. **Pergunta.** O que precisamos entender para fazer a tarefa?
+2. **Explicação.** Como o conceito funciona no JavaBook?
+3. **Exemplo.** Onde podemos ver isso no diagrama, no código ou no Postman?
+4. **Verificação.** O que conseguimos demonstrar ou explicar com nossas palavras?
+
+Adicione cada guia ao índice quando ele for escrito. O primeiro tema previsto é a diferença entre Livro e Exemplar, junto com a tarefa de modelagem do catálogo.
+
+## Índice
