@@ -7,6 +7,24 @@ Esta página registra o enunciado acadêmico. As escolhas da dupla ficam no [reg
 - A comunicação pelo Postman é suficiente para demonstrar o sistema. A interface gráfica é opcional.
 - O sistema deve usar um banco de dados com JPA e Hibernate.
 - A dupla deve entregar os diagramas de entidade-relacionamento e de classes e explicar o código na apresentação.
+- O projeto deve aplicar todos os conceitos de Programação Orientada a Objetos vistos no semestre, conforme a tabela abaixo.
+
+## Conceitos de POO exigidos
+
+O professor pediu que o projeto use todos os conceitos das aulas. Cada conceito deve aparecer onde fizer sentido no domínio, e a dupla deve saber apontar e explicar onde ele foi usado.
+
+| Unidade | Conceito |
+| --- | --- |
+| 01 e 02 | Classes, objetos, atributos, métodos, abstração e encapsulamento |
+| 03 | Fundamentos da linguagem Java, incluindo `String`, `StringBuilder` e `StringBuffer` |
+| 04 | Semântica de referência, vetores e matrizes |
+| 05 | Passagem de parâmetros |
+| 06 | Associação de objetos |
+| 07 | Herança e interfaces |
+| 08 | Collections: arranjos, `ArrayList`, conjuntos, `HashMap` e pilha |
+| 09 | Polimorfismo |
+| 10 | Tratamento de exceções |
+| 11 | Threads |
 
 ## Usuários e acesso
 
