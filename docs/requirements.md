@@ -6,6 +6,7 @@ Esta página registra o enunciado acadêmico. As escolhas da dupla ficam no [reg
 
 - A comunicação pelo Postman é suficiente para demonstrar o sistema. A interface gráfica é opcional.
 - O sistema deve usar um banco de dados com JPA e Hibernate.
+- O sistema deve ser desenvolvido com Spring Boot.
 - A dupla deve entregar os diagramas de entidade-relacionamento e de classes e explicar o código na apresentação.
 - O projeto deve aplicar todos os conceitos de Programação Orientada a Objetos vistos no semestre, conforme a tabela abaixo.
 
