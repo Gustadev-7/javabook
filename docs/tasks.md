@@ -6,4 +6,4 @@ Se a tarefa passar para o outro integrante, deixe uma nota breve abaixo dela com
 
 ## Lista de tarefas
 
-- [ ] Modelar Livro e Exemplar (DER e diagrama de classes) — Gustavo
+- [x] Modelar Livro e Exemplar (DER e diagrama de classes) — Gustavo

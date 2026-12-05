@@ -12,3 +12,5 @@ Os guias ajudam os alunos a entender os conceitos que aparecem ao desenvolver o 
 Adicione cada guia ao índice quando ele for escrito. O primeiro tema previsto é a diferença entre Livro e Exemplar, junto com a tarefa de modelagem do catálogo.
 
 ## Índice
+
+- [Livro e Exemplar](livro-e-exemplar.md): por que a obra e a cópia física são classes e tabelas separadas.

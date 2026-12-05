@@ -22,10 +22,11 @@ We will start with one distinction: a book has a title and an author, while each
 | Technology | Role |
 | --- | --- |
 | **Java** | Application and library rules |
+| **Spring Boot** | Building the REST API and wiring the application together |
 | **JPA and Hibernate** | Mapping Java entities to a relational database |
 | **Postman** | Sending requests and demonstrating the application |
 
-The database engine, web framework, and login approach are open decisions.
+The database engine and login approach are open decisions.
 
 ## 📂 Repository Guide
 
@@ -36,6 +37,7 @@ The academic documentation is written in Brazilian Portuguese.
 | [Requirements](docs/requirements.md) | The assignment requirements, from RF01 to RF13 |
 | [Task list](docs/tasks.md) | A checklist for tracking the students' work |
 | [Project decisions](docs/decisions.md) | Agreements and ideas still under discussion |
+| [Diagrams](docs/diagrams/) | The entity-relationship and class diagrams, drawn in Mermaid |
 | [Learning guides](docs/guides/README.md) | An index and a format for documenting what we learn |
 
 ## 🤖 AI-Assisted Development
