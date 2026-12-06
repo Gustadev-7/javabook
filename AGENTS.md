@@ -5,8 +5,14 @@ These instructions apply to Codex, Claude Code, and any other coding agent worki
 ## Before making changes
 
 1. Read the [task list](docs/tasks.md) and consult the [requirements](docs/requirements.md) and [decisions](docs/decisions.md) relevant to the task.
-2. Present a short plan in Brazilian Portuguese. State the goal, the files you expect to change, and how you will verify the result.
-3. Wait for approval from one of the students before editing. Implement one approved step at a time. If the plan changes, explain the change and wait for approval before carrying it out.
+2. Present a short plan in Brazilian Portuguese. Explain the goal, the files involved, what the students will learn, and how they can verify the result. See the [implementation plans](agents/plans.md).
+3. Wait for a student to approve the proposed step. If the plan changes, explain the change and wait for approval again. Approval of a guided step allows the agent to show the code and instructions in chat.
+
+## Guided development
+
+- By default, show the code in chat, give the exact file path and where the code belongs, and explain what it does. The student applies it in VS Code and runs the check.
+- **Never write or modify project code unless a student explicitly authorizes the agent to edit the specific files or step.** Approval of a plan, a design choice, or a request to move faster does not authorize direct code edits. Other repository edits still require approval before editing.
+- Check the result together. Wait for the student's review before moving to the next step. Report checks you ran and results reported by the student accurately.
 
 ## Implementation and learning
 

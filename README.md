@@ -42,4 +42,4 @@ The academic documentation is written in Brazilian Portuguese.
 
 ## 🤖 AI-Assisted Development
 
-Codex and Claude Code follow the same [repository instructions](AGENTS.md). For each change, an agent proposes a small plan in Portuguese and waits for approval. After carrying out the approved step, it explains the change, reports what it verified, and suggests an English commit message. The students review the work and make all commits. The [collaboration guide](agents/README.md) explains how to use this workflow across both tools.
+Codex and Claude Code follow the same [repository instructions](AGENTS.md). For each step, an agent proposes a [plan in Portuguese](agents/plans.md) and waits for approval. By default, it explains the code and shows where it belongs. The students apply it in their editor, run the checks, and make all commits after review. The [collaboration guide](agents/README.md) explains how to use this workflow across both tools.
