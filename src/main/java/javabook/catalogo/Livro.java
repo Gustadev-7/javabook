@@ -1,5 +1,9 @@
 package javabook.catalogo;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -34,6 +38,11 @@ public class Livro {
     private String capaUrl;
 
     private String categoria;
+
+    // mappedBy aponta para o atributo "livro" da classe Exemplar.
+    // O Hibernate usa esse vínculo para carregar as cópias deste livro.
+    @OneToMany(mappedBy = "livro")
+    private List<Exemplar> exemplares = new ArrayList<>();
 
     // O JPA usa este construtor ao montar um Livro a partir do banco.
     protected Livro() {
@@ -88,5 +97,34 @@ public class Livro {
 
     public String getCategoria() {
         return categoria;
+    }
+
+    public void adicionarExemplar(Exemplar exemplar) {
+        // Primeiro, a cópia passa a apontar para este livro.
+        // Depois, este livro passa a incluir a cópia na sua lista.
+        exemplar.vincularAoLivro(this);
+        exemplares.add(exemplar);
+    }
+
+    public int contarExemplares() {
+        return exemplares.size();
+    }
+
+    public int contarExemplaresDisponiveis() {
+        int quantidade = 0;
+
+        // Percorre a lista e soma um para cada cópia disponível.
+        for (Exemplar exemplar : exemplares) {
+            if (exemplar.estaDisponivel()) {
+                quantidade++;
+            }
+        }
+
+        return quantidade;
+    }
+
+    public List<Exemplar> listarExemplares() {
+        // Devolve uma cópia da lista que quem chamou pode consultar.
+        return List.copyOf(exemplares);
     }
 }

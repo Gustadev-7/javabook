@@ -51,7 +51,21 @@
           ]
         }
       },
-      "response": []
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 201) {",
+              "    const livro = pm.response.json();",
+              "    pm.collectionVariables.set(\"livroId\", String(livro.id));",
+              "}"
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "Busca Livro (Casmurro)",
@@ -102,6 +116,213 @@
         }
       },
       "response": []
+    },
+    {
+      "name": "Exemplares",
+      "description": "Antes de começar, cadastre um livro ou preencha a variável livroId com o ID de um livro existente. Cadastre um exemplar antes de executar o teste de código repetido. O código novo é gerado a cada cadastro para permitir repetir o roteiro.",
+      "item": [
+        {
+          "name": "Cadastrar exemplar",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta HTTP 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "if (pm.response.code === 201) {",
+                  "    const exemplar = pm.response.json();",
+                  "    pm.collectionVariables.set(\"codigoExemplar\", exemplar.codigo);",
+                  "",
+                  "    pm.test(\"O exemplar começa disponível\", function () {",
+                  "        pm.expect(exemplar.situacao).to.equal(\"DISPONIVEL\");",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/livros/{{livroId}}/exemplares",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "livros",
+                "{{livroId}}",
+                "exemplares"
+              ]
+            },
+            "description": "Cadastra uma cópia disponível com código novo. Guarda o código retornado para o teste de duplicidade.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"JB-{{$guid}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar exemplares do livro",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "if (pm.response.code === 200) {",
+                  "    const resultado = pm.response.json();",
+                  "",
+                  "    pm.test(\"As contagens correspondem à lista de exemplares\", function () {",
+                  "        pm.expect(resultado.exemplares).to.be.an(\"array\");",
+                  "        pm.expect(resultado.quantidade).to.equal(resultado.exemplares.length);",
+                  "        const disponiveis = resultado.exemplares.filter(function (exemplar) {",
+                  "            return exemplar.situacao === \"DISPONIVEL\";",
+                  "        });",
+                  "        pm.expect(resultado.disponiveis).to.equal(disponiveis.length);",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/livros/{{livroId}}/exemplares",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "livros",
+                "{{livroId}}",
+                "exemplares"
+              ]
+            },
+            "description": "Lista as cópias e confere se as contagens correspondem à lista retornada."
+          },
+          "response": []
+        },
+        {
+          "name": "Repetir código de um exemplar",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta HTTP 409\", function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/livros/{{livroId}}/exemplares",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "livros",
+                "{{livroId}}",
+                "exemplares"
+              ]
+            },
+            "description": "Execute após um cadastro bem-sucedido. Reutiliza o código que a requisição anterior guardou.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"{{codigoExemplar}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cadastrar exemplar para livro inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta HTTP 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/livros/0/exemplares",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "livros",
+                "0",
+                "exemplares"
+              ]
+            },
+            "description": "Usa o ID 0, que não é atribuído aos livros pelo cadastro do JavaBook.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"JB-{{$guid}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "livroId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "codigoExemplar",
+      "value": "",
+      "type": "string"
     }
   ]
 }
