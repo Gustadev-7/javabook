@@ -24,6 +24,84 @@
         }
       },
       "response": []
+    },
+    {
+      "name": "Add Livro (Dom Casmurro)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"titulo\": \"Dom Casmurro\",\r\n  \"autor\": \"Machado de Assis\",\r\n  \"editora\": \"Editora Exemplo\",\r\n  \"anoPublicacao\": 1899,\r\n  \"isbn\": \"9780000000019\",\r\n  \"sinopse\": \"Bentinho conta sua história com Capitu.\",\r\n  \"capaUrl\": \"https://example.com/dom-casmurro.jpg\",\r\n  \"categoria\": \"Romance\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/livros",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "livros"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Busca Livro (Casmurro)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/livros?titulo=Casmurro",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "livros"
+          ],
+          "query": [
+            {
+              "key": "titulo",
+              "value": "Casmurro"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Busca Livro (Inexistente)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/livros?titulo=LivroInesistente",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "livros"
+          ],
+          "query": [
+            {
+              "key": "titulo",
+              "value": "LivroInesistente"
+            }
+          ]
+        }
+      },
+      "response": []
     }
   ]
 }

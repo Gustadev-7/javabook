@@ -13,4 +13,5 @@ Adicione cada guia ao índice quando ele for escrito. O primeiro tema previsto �
 
 ## Índice
 
+- [Pacote catálogo — livros](pacote-catalogo-livros.md) explica o caminho do cadastro e da busca, do Postman ao H2.
 - [Livro e Exemplar](livro-e-exemplar.md): por que a obra e a cópia física são classes e tabelas separadas.

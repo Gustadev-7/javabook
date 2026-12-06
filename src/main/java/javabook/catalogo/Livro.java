@@ -38,4 +38,55 @@ public class Livro {
     // O JPA usa este construtor ao montar um Livro a partir do banco.
     protected Livro() {
     }
+
+    // Usamos este construtor para cadastrar um livro. O banco gera o ID.
+    public Livro(String titulo, String autor, String editora,
+                 Integer anoPublicacao, String isbn, String sinopse,
+                 String capaUrl, String categoria) {
+        this.titulo = titulo;
+        this.autor = autor;
+        this.editora = editora;
+        this.anoPublicacao = anoPublicacao;
+        this.isbn = isbn;
+        this.sinopse = sinopse;
+        this.capaUrl = capaUrl;
+        this.categoria = categoria;
+    }
+
+    // O Spring lê estes valores ao montar a resposta JSON.
+    public Long getId() {
+        return id;
+    }
+
+    public String getTitulo() {
+        return titulo;
+    }
+
+    public String getAutor() {
+        return autor;
+    }
+
+    public String getEditora() {
+        return editora;
+    }
+
+    public Integer getAnoPublicacao() {
+        return anoPublicacao;
+    }
+
+    public String getIsbn() {
+        return isbn;
+    }
+
+    public String getSinopse() {
+        return sinopse;
+    }
+
+    public String getCapaUrl() {
+        return capaUrl;
+    }
+
+    public String getCategoria() {
+        return categoria;
+    }
 }
