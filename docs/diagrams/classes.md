@@ -1,93 +1,97 @@
 # Diagrama de classes
 
-Este diagrama mostra como o JavaBook representa o domínio em Java. Cada parte do sistema acrescenta suas classes aqui depois de modelada. O [diagrama de entidade-relacionamento](entity-relationship.md) mostra como os mesmos dados ficam no banco.
-
-## Catálogo (RF04, RF05 e RF06)
+O diagrama mostra os objetos principais do JavaBook. O [diagrama entidade-relacionamento](entity-relationship.md) detalha os campos que serão gravados no banco. Aqui estão os atributos e métodos que ajudam a explicar o fluxo.
 
 ```mermaid
 classDiagram
-    direction LR
+    direction TB
 
     class Livro {
-        -Long id
         -String titulo
-        -String autor
-        -String editora
-        -int anoPublicacao
         -String isbn
-        -String sinopse
-        -String capaUrl
-        -String categoria
-        -List~Exemplar~ exemplares
-        +adicionarExemplar(Exemplar exemplar) void
         +contarExemplares() int
         +contarExemplaresDisponiveis() int
     }
 
     class Exemplar {
-        -Long id
         -String codigo
         -SituacaoExemplar situacao
-        -Livro livro
         +emprestar() void
         +devolver() void
-        +estaDisponivel() boolean
     }
 
-    class SituacaoExemplar {
-        <<enumeration>>
-        DISPONIVEL
-        EMPRESTADO
+    class Usuario {
+        -String nome
+        -String email
+        -PapelUsuario papel
     }
 
-    class ExemplarIndisponivelException
-    class ExemplarJaDisponivelException
+    class Emprestimo {
+        -LocalDate dataRetirada
+        -LocalDate dataPrevistaDevolucao
+        -LocalDate dataDevolucao
+    }
+
+    class Reserva {
+        -LocalDateTime feitaEm
+        -SituacaoReserva situacao
+    }
+
+    class Circulacao {
+        +solicitarRetirada()
+        +registrarRetirada()
+        +renovar()
+        +devolver()
+    }
 
     Livro "1" -- "0..*" Exemplar : possui
-    Exemplar --> SituacaoExemplar : situacao
-    Exemplar ..> ExemplarIndisponivelException : emprestar() lança
-    Exemplar ..> ExemplarJaDisponivelException : devolver() lança
-    RuntimeException <|-- ExemplarIndisponivelException
-    RuntimeException <|-- ExemplarJaDisponivelException
+    Usuario "1" -- "0..*" Emprestimo : realiza
+    Exemplar "1" -- "0..*" Emprestimo : tem historico
+    Usuario "1" -- "0..*" Reserva : solicita
+    Livro "1" -- "0..*" Reserva : recebe
+    Exemplar "0..1" -- "0..*" Reserva : atende
+    Circulacao ..> Emprestimo : coordena
+    Circulacao ..> Reserva : coordena
 ```
 
-Os getters e os construtores foram omitidos para deixar o diagrama legível.
+## O que cada classe faz
 
-### Como ler
+| Classe | Responsabilidade |
+| --- | --- |
+| `Livro` | Guarda os dados do catálogo e conta suas cópias. Uma cópia é vinculada a um único livro no cadastro, com um código único. |
+| `Exemplar` | Representa uma cópia física. Sua situação muda conforme a circulação. Os estados são disponível, emprestado e reservado para retirada. |
+| `Usuario` | Representa a conta, o perfil e o papel. Se o login por token for adotado, a própria conta guarda o hash do token ativo e o vencimento. |
+| `Emprestimo` | Registra quem retirou qual cópia e em que datas. Começa na retirada e termina na devolução. |
+| `Reserva` | Registra quem está esperando pelo livro. Passa a apontar para uma cópia específica quando ela é separada. |
+| `Circulacao` | Coordena as regras que envolvem vários objetos. Por exemplo, registra uma devolução e separa a cópia para o próximo leitor da fila na mesma operação. |
 
-- **`Livro`** representa a obra. A lista `exemplares` guarda as cópias físicas desse livro. Ela pode estar vazia, porque o livro pode ser cadastrado antes das cópias (multiplicidade `0..*`).
-- **`Exemplar`** representa uma cópia física. O atributo `livro` aponta para a obra da cópia, então a associação é bidirecional: do livro chegamos aos exemplares e do exemplar chegamos ao livro.
-- **`adicionarExemplar(Exemplar exemplar)`** coloca o exemplar na lista e também faz o exemplar apontar para este livro. Assim, os dois lados da associação nunca ficam diferentes.
-- **`contarExemplares()`** e **`contarExemplaresDisponiveis()`** calculam a quantidade pedida no RF04 percorrendo a lista. Por isso, a quantidade não é um atributo. Com a lista vazia, os dois devolvem 0.
-- **`emprestar()`** muda a situação para `EMPRESTADO`. Se o exemplar já estiver emprestado, lança `ExemplarIndisponivelException`.
-- **`devolver()`** muda a situação para `DISPONIVEL`. Se o exemplar já estiver disponível, lança `ExemplarJaDisponivelException`.
-- **`situacao` não tem setter.** A situação só muda pelos métodos `emprestar()` e `devolver()`, que aplicam a regra do RF05.
-- **As duas exceções** estendem `RuntimeException` e não obrigam quem chama o método a usar `try/catch`. A camada que recebe a requisição do Postman vai tratá-las e devolver uma mensagem de erro.
+Quando a cópia está separada, só o leitor indicado pela reserva pode retirá-la. Uma renovação exige um empréstimo em andamento e um livro sem reservas pendentes. A fila segue a ordem dos pedidos, com o identificador da reserva como desempate.
 
-### Por que duas exceções
+## Exemplo de circulação
 
-Cada exceção diz pelo nome qual regra foi quebrada:
+1. Ana retira a última cópia de *Dom Casmurro*. O sistema cria um `Emprestimo`.
+2. Bruno e Carla pedem o livro, nessa ordem. O sistema cria uma `Reserva` para cada um.
+3. Ana tenta renovar. A `Circulacao` encontra reservas pendentes e recusa a renovação.
+4. Ana devolve. A `Circulacao` registra a devolução e separa a cópia para Bruno. A reserva da Carla continua na fila.
+5. Bruno retira a cópia. O sistema atende a reserva dele e abre um novo empréstimo.
 
-- `ExemplarIndisponivelException`: tentaram emprestar um exemplar que já está emprestado.
-- `ExemplarJaDisponivelException`: tentaram devolver um exemplar que não estava emprestado.
+## Multas, avisos e relatórios
 
-Avaliamos três alternativas:
+- **Multa.** As datas do empréstimo permitem calcular os dias de atraso. A proposta guarda no próprio empréstimo o valor calculado na devolução.
+- **Avisos.** Se a consulta pela API for aceita, as confirmações, os avisos de prazo e os avisos de retirada podem ser montados com base em empréstimos e reservas.
+- **Relatórios.** As consultas ao catálogo e ao histórico podem produzir relatórios de movimentação, usuários ativos, inadimplência e livros mais emprestados.
 
-- **Reaproveitar `ExemplarIndisponivelException` em `devolver()`.** O nome ficaria errado, porque na devolução o problema é o exemplar já estar disponível.
-- **Trocar as duas por uma exceção genérica**, como `SituacaoExemplarInvalidaException`. Haveria uma classe a menos, mas o nome deixaria de dizer qual regra falhou, e seria preciso renomear uma classe já aprovada.
-- **Usar `IllegalStateException`, do próprio Java.** Funcionaria, mas não mostraria a criação de exceções do domínio, que é parte do conceito da unidade 10.
-
-O custo da escolha é uma classe a mais, pequena e sem lógica.
+As [questões em aberto](../requirements.md#questões-para-discutir) incluem prazos, envio e acervo digital. O [guia de Livro e Exemplar](../guides/livro-e-exemplar.md) detalha o primeiro recorte do catálogo.
 
 ## Conceitos de POO
 
 A tabela segue os [conceitos de POO exigidos](../requirements.md#conceitos-de-poo-exigidos).
 
-### Cobertos pelo catálogo
+### Previstos no catálogo
 
 | Unidade | Conceito | Onde aparece |
 | --- | --- | --- |
-| 01 e 02 | Classes, objetos, atributos, métodos, abstração e encapsulamento | `Livro` e `Exemplar` têm atributos privados. A situação do exemplar só muda por `emprestar()` e `devolver()`, nunca por um setter livre |
+| 01 e 02 | Classes, objetos, atributos, métodos, abstração e encapsulamento | `Livro` e `Exemplar` têm atributos privados. A situação do exemplar muda pelos métodos de circulação |
 | 05 | Passagem de parâmetros | `adicionarExemplar(Exemplar exemplar)` recebe uma referência ao objeto e altera esse mesmo exemplar, ligando-o ao livro |
 | 06 | Associação de objetos | Associação bidirecional entre `Livro` e `Exemplar` |
 | 08 | Collections | `List<Exemplar>` em `Livro`, implementada com `ArrayList` |
@@ -99,11 +103,11 @@ A tabela segue os [conceitos de POO exigidos](../requirements.md#conceitos-de-po
 | --- | --- | --- |
 | 03 | `StringBuilder` e `StringBuffer` | Montagem dos relatórios (RF13) |
 | 04 | Vetores e matrizes | Relatórios (RF13), como contagens por mês ou por categoria |
-| 07 e 09 | Herança, interfaces e polimorfismo | `Usuario` com `Leitor` e `Administrador` (RF03), ou uma interface `Notificacao` com envio por e-mail e por painel (RF12) |
-| 08 | Fila (`Queue` com `LinkedList`) | Fila de reservas (RF08). Ela precisa ser FIFO: quem reservou primeiro recebe o exemplar primeiro |
+| 07 e 09 | Herança, interfaces e polimorfismo | As exceções do catálogo já propõem herança. Interfaces e polimorfismo ainda precisam de um exemplo no código |
+| 08 | Fila (`Queue` com `LinkedList`) | A ordem das reservas vem do banco e pode ser representada em uma fila Java durante o processamento (RF08) |
 | 08 | Pilha | Histórico de locações (RF02), mostrando as mais recentes primeiro |
 | 08 | Conjuntos | Impedir que o mesmo usuário reserve o mesmo livro duas vezes (RF08) |
 | 08 | `HashMap` | Relatórios (RF13), como a contagem de locações por livro |
-| 11 | Threads | Envio de notificações (RF12) sem travar a requisição |
+| 11 | Threads | Aplicação a definir após a escolha de como gerar os avisos (RF12) |
 
 Uma alternativa já cobriria herança no catálogo: tornar `Exemplar` abstrato, com `ExemplarFisico` e `ExemplarDigital`. Ela fica de fora por enquanto porque os exemplares digitais ainda são uma questão em aberto e o RF05 fala só de cópias físicas.

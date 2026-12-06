@@ -1,12 +1,17 @@
 # Diagrama de entidade-relacionamento
 
-Este diagrama mostra como o JavaBook guarda os dados no banco. Cada parte do sistema acrescenta suas tabelas aqui depois de modelada. O [diagrama de classes](classes.md) mostra como o Java representa os mesmos dados.
+O JavaBook parte de **cinco tabelas**. Por exemplo, `livro` descreve o título, enquanto `exemplar` tem uma linha para cada cópia física. O [diagrama de classes](classes.md) mostra quais objetos Java representam esses registros durante a execução.
 
-## Catálogo (RF04, RF05 e RF06)
+## Visão geral dos dados
 
 ```mermaid
 erDiagram
     livro ||--o{ exemplar : possui
+    usuario ||--o{ emprestimo : realiza
+    exemplar ||--o{ emprestimo : tem_historico
+    usuario ||--o{ reserva : solicita
+    livro ||--o{ reserva : recebe
+    exemplar |o--o{ reserva : atende
 
     livro {
         bigint id PK
@@ -26,14 +31,46 @@ erDiagram
         varchar situacao
         bigint livro_id FK
     }
+
+    usuario {
+        bigint id PK
+        varchar nome
+        varchar email UK
+        varchar senha_hash
+        varchar papel
+        varchar token_hash UK
+        timestamp token_expira_em
+    }
+
+    emprestimo {
+        bigint id PK
+        bigint usuario_id FK
+        bigint exemplar_id FK
+        date data_retirada
+        date data_prevista_devolucao
+        date data_devolucao
+        decimal valor_multa
+    }
+
+    reserva {
+        bigint id PK
+        bigint usuario_id FK
+        bigint livro_id FK
+        bigint exemplar_id FK
+        timestamp feita_em
+        varchar situacao
+    }
+
 ```
 
-### Como ler
+Cada coluna marcada com `PK` identifica o registro na própria tabela. Uma `FK` aponta para um registro em outra tabela. `UK` indica um valor único, como o código de cada cópia.
+
+## Catálogo (RF04, RF05 e RF06)
 
 - **`livro`** guarda os dados da obra, que são iguais para todas as cópias.
 - **`exemplar`** guarda cada cópia física. A chave estrangeira `livro_id` diz a qual livro a cópia pertence.
 - **Cardinalidade:** um livro possui zero ou mais exemplares, e cada exemplar pertence a um único livro. O zero permite cadastrar o livro antes das cópias. O contrário não é possível: um exemplar não existe sem livro, então `livro_id` é obrigatório.
-- **`situacao`** guarda o nome do valor do enum `SituacaoExemplar` (`DISPONIVEL` ou `EMPRESTADO`).
+- **`situacao`** guarda o nome do valor do enum `SituacaoExemplar`. Na proposta de circulação, uma cópia separada para retirada fica `RESERVADO`. Ela deixa de contar como disponível até a retirada ou a liberação.
 
 ### Origem de cada dado
 
@@ -52,3 +89,28 @@ erDiagram
 | RF05 | Identificação de cada cópia física | `exemplar.codigo`, único |
 | RF05 | Estado da cópia | `exemplar.situacao` |
 | RF06 | Busca por título | Consulta em `livro.titulo` |
+
+## Usuários e acesso (RF01, RF02 e RF03)
+
+- `usuario` guarda nome, e-mail, verificação da senha por hash e papel. Os papéis sugeridos são `LEITOR`, `OPERADOR` e `ADMIN`. O cadastro público cria um leitor. A dupla ainda define como criar as primeiras contas da equipe e quais permissões cada papel terá.
+- O histórico do leitor vem dos empréstimos associados ao seu usuário. A mesma conta serve para acessar e atualizar o próprio perfil.
+- Se a dupla adotar o login com token no banco, `usuario` guarda o hash do token ativo e seu vencimento. O Postman recebe o token no login e o envia nas próximas chamadas. A proposta mantém uma sessão ativa por usuário. Um novo login invalida o token anterior.
+- Se a entrega fizer parte do escopo, a modelagem também precisa incluir o endereço e os dados para acompanhar o envio.
+
+## Empréstimo, reserva e devolução (RF07 a RF10)
+
+- **Empréstimo.** Cada registro liga um leitor à cópia que ele retirou. Guarda quando retirou, quando deve devolver e, após a devolução, quando devolveu. Um empréstimo com `data_devolucao` vazia está em andamento. Uma cópia pode ter vários empréstimos ao longo do tempo e só pode ter um em andamento por vez.
+- **Fila.** Cada reserva liga um leitor ao livro que ele quer. Enquanto aguarda, o campo `exemplar_id` fica vazio. A ordem é dada pelo instante `feita_em`, com o `id` como desempate. Um leitor pode ter só uma reserva pendente para o mesmo livro.
+- **Retirada.** Quando uma cópia puder ser separada, a reserva do primeiro leitor recebe o `exemplar_id` e fica `AGUARDANDO_RETIRADA`. Só esse leitor pode retirar a cópia enquanto ela estiver separada. Para o pedido online de retirada de uma cópia já disponível, a proposta usa o mesmo fluxo de separação, respeitando a fila. No balcão, o operador pode abrir o empréstimo diretamente para uma cópia livre.
+- **Renovação.** A operação altera a data prevista de devolução de um empréstimo em andamento se o livro estiver sem reservas pendentes. Tanto a espera quanto a retirada pendente contam como reserva pendente.
+- **Devolução.** Registrar a devolução e, quando houver fila, separar a cópia para o próximo leitor como uma única operação no banco. Se a fila estiver vazia, a cópia volta a ficar disponível. Na retirada, o novo empréstimo começa e a reserva passa para `ATENDIDA`.
+
+**Exemplo.** Ana retira a última cópia de *Dom Casmurro*. Bruno e Carla entram na fila, nessa ordem. Ana tenta renovar e o sistema encontra as duas reservas. Quando Ana devolve, o empréstimo dela recebe a data de devolução e a mesma cópia é separada para Bruno. A reserva da Carla continua aguardando.
+
+## Multas, avisos e relatórios (RF11 a RF13)
+
+- **Multa.** As datas do empréstimo permitem calcular o atraso. A proposta registra o valor calculado na devolução em `valor_multa`. Valor diário, eventual taxa de locação e forma de registrar pagamento ainda precisam de decisão.
+- **Avisos.** A proposta é montar os avisos quando o leitor consulta a API. Os empréstimos mostram confirmações, vencimentos próximos e atrasos. Uma reserva com cópia separada mostra um aviso de retirada. Essa abordagem depende da aceitação do professor para avisos por consulta.
+- **Relatórios.** Consultas sobre os registros existentes podem mostrar livros mais emprestados, leitores com movimentação no período, atrasos e multas, além das retiradas e devoluções do acervo. A definição de usuário ativo e o tratamento de multas já pagas ainda precisam ser confirmados.
+
+Consulte as [questões em aberto](../requirements.md#questões-para-discutir) antes de concluir as regras de acervo digital, retirada, envio e prazos.

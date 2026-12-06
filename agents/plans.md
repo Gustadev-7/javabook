@@ -4,16 +4,30 @@ Registre aqui os planos que a dupla precisa consultar ao retomar o trabalho. Use
 
 Para cada etapa, indique o status, o objetivo, os arquivos envolvidos, o que os alunos vão aprender e como vão verificar o resultado. Marque como aprovada só depois da confirmação de um aluno. A execução segue o [modo guiado](../AGENTS.md#guided-development).
 
+Antes de propor o código, consulte o [requisito da etapa](../docs/requirements.md), as [decisões](../docs/decisions.md) e os [diagramas](../docs/diagrams/entity-relationship.md). Inclua um exemplo verificável e indique qualquer decisão em aberto que afete a etapa.
+
 ## Base Spring Boot
+
+**Status:** inicialização verificada pelo aluno. A base está registrada no commit `24945b4`.
+
+**Resultado:** o Maven Wrapper usou Java 21.0.11, e o log mostrou `Started JavaBookApplication` com o Tomcat na porta `8080`.
+
+## Primeira rota HTTP
 
 **Status:** proposto.
 
-**Objetivo:** iniciar o JavaBook com Java 21 e Maven Wrapper e responder à primeira chamada pelo Postman.
+**Objetivo:** criar `GET /status` e entender como o Spring encaminha uma requisição para um método Java.
 
-**Arquivos envolvidos:** `pom.xml`, arquivos do Maven Wrapper e as classes de entrada e de status em `src/main/java/`. O caminho completo de cada classe será indicado junto com o código.
+**Arquivo previsto:** `src/main/java/br/edu/ifsp/javabook/StatusController.java`.
 
-**O que vamos aprender:** como iniciar uma aplicação Spring Boot, para que serve o Maven Wrapper e como o Spring encaminha uma requisição para um método Java.
+**Como verificar:** enviar `GET /status` pelo Postman e obter `200 OK` com `{"status":"ok"}`. Identificar qual método recebeu a requisição e onde a resposta foi definida.
 
-**Como verificar:** rodar a aplicação pelo terminal do VS Code, enviar `GET /status` pelo Postman e obter `200 OK`. Explicar qual método recebeu a requisição e onde a resposta foi definida.
+## Primeiros passos do catálogo (RF04 a RF06)
 
-**Etapa seguinte:** configurar o H2 em arquivo com JPA e Hibernate e verificar que um livro cadastrado continua disponível após reiniciar a aplicação.
+**Status:** próximos planos, a detalhar um por vez.
+
+1. Configurar H2 em arquivo com JPA e Hibernate e gravar um livro. Reiniciar a aplicação e verificar se o livro ainda existe.
+2. Cadastrar exemplares físicos com código único e conferir a quantidade associada ao livro.
+3. Buscar por título. Como exemplo para revisão, buscar por `Casmurro` encontra *Dom Casmurro* e um título inexistente retorna uma lista vazia.
+
+O acesso administrativo ao cadastro faz parte do RF04. A etapa de teste da persistência precisa ser integrada ao controle de permissões definido no RF03 antes de considerar o cadastro completo.
