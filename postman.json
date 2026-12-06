@@ -1,0 +1,29 @@
+{
+  "info": {
+    "_postman_id": "b917fc0d-2333-41f6-858f-a623cbc46138",
+    "name": "JavaBook",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "56055126"
+  },
+  "item": [
+    {
+      "name": "ServerStatus",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/status",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "status"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
