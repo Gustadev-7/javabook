@@ -1,4 +1,4 @@
-package br.edu.ifsp.javabook;
+package javabook;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;

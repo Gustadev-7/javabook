@@ -12,13 +12,21 @@ Antes de propor o código, consulte o [requisito da etapa](../docs/requirements.
 
 **Resultado:** o Maven Wrapper usou Java 21.0.11, e o log mostrou `Started JavaBookApplication` com o Tomcat na porta `8080`.
 
+## Simplificar o pacote raiz
+
+**Status:** aprovado para execução guiada.
+
+**Objetivo:** usar o pacote `javabook` e ligar a declaração `package` à localização do arquivo Java. Os arquivos, a estrutura futura e a verificação estão na [decisão sobre pacotes](../docs/decisions.md#organização-dos-pacotes).
+
+**Como verificar:** executar `mvnw.cmd clean test-compile` e iniciar a aplicação com `mvnw.cmd spring-boot:run`.
+
 ## Primeira rota HTTP
 
 **Status:** proposto.
 
 **Objetivo:** criar `GET /status` e entender como o Spring encaminha uma requisição para um método Java.
 
-**Arquivo previsto:** `src/main/java/br/edu/ifsp/javabook/StatusController.java`.
+**Arquivo previsto:** `src/main/java/javabook/StatusController.java`, após simplificar o pacote raiz.
 
 **Como verificar:** enviar `GET /status` pelo Postman e obter `200 OK` com `{"status":"ok"}`. Identificar qual método recebeu a requisição e onde a resposta foi definida.
 

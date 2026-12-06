@@ -18,6 +18,12 @@ Registre aqui as decisões que afetam mais de uma tarefa. Para cada decisão, an
 - **Demonstração.** Usar Postman para enviar requisições e verificar as respostas da API, conforme o enunciado.
 - **Modelo inicial.** Partir de cinco tabelas: `usuario`, `livro`, `exemplar`, `emprestimo` e `reserva`. O catálogo começa pelas cópias físicas. O empréstimo registra uma cópia específica e a reserva entra na fila do livro. Veja o [DER](diagrams/entity-relationship.md) e o [diagrama de classes](diagrams/classes.md).
 
+## Organização dos pacotes
+
+- Usar `javabook` como pacote raiz e como identificador de grupo do Maven (`groupId`).
+- Manter a classe que inicia a aplicação e a rota inicial de status no pacote raiz. Criar `javabook.catalogo` ao implementar livros e exemplares, `javabook.usuarios` ao implementar perfil e acesso e `javabook.circulacao` ao implementar empréstimos e reservas. Criar cada pacote quando houver código para ele.
+- Na migração, mover a classe principal e o teste para `src/main/java/javabook/` e `src/test/java/javabook/`. Ajustar as declarações de pacote e o `groupId` do projeto no `pom.xml`. Confirmar a compilação e a inicialização com o Maven Wrapper.
+
 ## Decisões em aberto
 
 - **Acesso (RF01 e RF03).** Confirmar se o login usa token no banco. A proposta guarda um token ativo por usuário na forma de hash. Definir as permissões e como criar a primeira conta administrativa.
