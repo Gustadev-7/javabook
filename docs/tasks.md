@@ -7,10 +7,12 @@ Se a tarefa passar para o outro integrante, deixe uma nota breve abaixo dela com
 ## Lista de tarefas
 
 - [x] Modelar Livro e Exemplar (DER e diagrama de classes) — Gustavo
-- [ ] Consultar o próprio perfil com token (RF02 e RF03)
+- [x] Consultar o próprio perfil com token (RF02 e RF03)
   - Testes de acesso executados com H2 em memória. Casos descritos no [plano](../agents/plans.md#primeira-rota-protegida-rf02-e-rf03).
-- [ ] Restringir o cadastro do catálogo a administradores (RF03 e RF04)
-  - Postman atualizado. Teste de inicialização aprovado e duas execuções da coleção com 36 requisições e 40 verificações, sem falhas. Aguardando revisão do resultado.
+  - Revisado por Gustavo no Postman: cadastro, login, perfil com e sem token e senha incorreta. As mensagens de erro passaram a aparecer nas respostas.
+- [x] Restringir o cadastro do catálogo a administradores (RF03 e RF04)
+  - Postman atualizado. Teste de inicialização aprovado e duas execuções da coleção com 36 requisições e 40 verificações, sem falhas.
+  - Revisado por Gustavo no Postman: cadastro de livro e exemplar sem token (401), como leitor (403) e como admin (201), e consultas públicas sem token (200).
 - [ ] Atualizar nome e e-mail do próprio perfil (RF02)
   - Postman atualizado. Teste de inicialização e duas execuções da coleção aprovados com H2 em memória. Aguardando revisão do resultado.
 - [ ] Registrar a retirada presencial de um exemplar (RF07)
