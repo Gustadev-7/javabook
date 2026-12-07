@@ -28,10 +28,12 @@ classDiagram
         -String tokenHash
         -Instant tokenExpiraEm
         ~registrarToken(String tokenHash, Instant expiraEm) void
+        ~atualizarPerfil(String nome, String email) void
     }
 
     class UsuarioController {
         +consultarPerfil(String autorizacao) DadosUsuario
+        +atualizarPerfil(String autorizacao, DadosPerfil dados) DadosUsuario
     }
 
     class AcessoUsuario {
@@ -93,7 +95,7 @@ classDiagram
 | `Livro` | Guarda os dados do catálogo e conta suas cópias. Uma cópia é vinculada a um único livro no cadastro, com um código único. |
 | `Exemplar` | Representa uma cópia física. Sua situação muda conforme a circulação. Os estados são disponível, emprestado e reservado para retirada. |
 | `Usuario` | Representa a conta, o perfil e o papel. A própria conta guarda o hash do token ativo e o vencimento. Um novo login substitui esses valores. |
-| `UsuarioController` | Na consulta do perfil, lê o cabeçalho de autorização e devolve os dados básicos da conta identificada pelo token. |
+| `UsuarioController` | Usa o token para identificar a conta que pode consultar ou alterar seu próprio nome e e-mail. |
 | `AcessoUsuario` | Identifica a conta pelo token e confere o papel administrativo quando a operação exige. |
 | `UsuarioRepository` | Busca a conta cujo hash do token corresponde ao recebido e cujo vencimento ainda está no futuro. |
 | `Emprestimo` | Registra quem retirou qual cópia e em que datas. Começa na retirada e termina na devolução. |

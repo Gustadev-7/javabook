@@ -59,3 +59,13 @@ O acesso administrativo ao cadastro faz parte do RF04. A etapa de teste da persi
 **Arquivos:** `AcessoUsuario.java`, `UsuarioController.java`, `LivroController.java`, `ExemplarController.java`, [diagrama de classes](../docs/diagrams/classes.md) e [guia de autenticação e permissões](../docs/guides/autenticacao-e-permissoes.md).
 
 **Como verificar depois da revisão:** conferir `401` sem token válido, `403` com token de leitor e `201` com token administrativo e dados válidos. Conferir que as consultas continuam públicas e atualizar a coleção Postman.
+
+## Atualizar o próprio perfil (RF02)
+
+**Status:** teste de inicialização e duas execuções da coleção aprovados com H2 em memória.
+
+**Objetivo:** editar nome e e-mail com `PUT /usuarios/me`. O token identifica a conta. O e-mail continua sendo o identificador usado no login.
+
+**Arquivos:** `UsuarioController.java`, `Usuario.java` e o [diagrama de classes](../docs/diagrams/classes.md).
+
+**Como verificar depois da revisão:** conferir a atualização com `GET /usuarios/me`, repetir o `PUT` com o mesmo e-mail e testar dados inválidos, e-mail de outra conta e token ausente. Verificar também que a conta entra com o novo e-mail.

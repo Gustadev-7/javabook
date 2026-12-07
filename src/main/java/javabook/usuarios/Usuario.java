@@ -2,6 +2,8 @@ package javabook.usuarios;
 
 import java.time.Instant;
 
+import org.hibernate.annotations.DynamicUpdate;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -13,6 +15,7 @@ import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "usuario")
+@DynamicUpdate // O Hibernate atualiza só as colunas que mudaram na transação.
 public class Usuario {
 
     @Id
@@ -60,6 +63,11 @@ public class Usuario {
         // Um novo login substitui os dados do token anterior.
         this.tokenHash = tokenHash;
         this.tokenExpiraEm = expiraEm;
+    }
+
+    void atualizarPerfil(String nome, String email) {
+        this.nome = nome;
+        this.email = email;
     }
 
     public Long getId() {

@@ -7,11 +7,14 @@ import java.time.Instant;
 import java.util.Base64;
 import java.util.Locale;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -38,19 +41,9 @@ public class UsuarioController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public DadosUsuario cadastrar(@RequestBody DadosCadastro dados) {
-        String nome = dados.nome() == null ? "" : dados.nome().strip();
+        String nome = normalizarNome(dados.nome());
         String email = normalizarEmail(dados.email());
-
-        if (nome.isBlank() || !email.contains("@")) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Informe o nome e o e-mail.");
-        }
-
-        // Valida o texto que será gravado, já sem os espaços nas pontas.
-        if (nome.length() > 255 || email.length() > 255) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Nome e e-mail devem ter até 255 caracteres.");
-        }
+        validarDadosPessoais(nome, email);
 
         if (!senhaAceitavel(dados.senha())) {
             throw new ResponseStatusException(
@@ -59,8 +52,7 @@ public class UsuarioController {
         }
 
         if (usuarios.existsByEmail(email)) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT, "Já existe um usuário com esse e-mail.");
+            throw emailEmUso();
         }
 
         // O objeto recebe o hash. A resposta expõe só os dados públicos da conta.
@@ -71,6 +63,7 @@ public class UsuarioController {
     }
 
     @PostMapping("/login")
+    @Transactional
     public LoginResposta entrar(@RequestBody DadosLogin dados) {
         if (!senhaAceitavel(dados.senha())) {
             throw credenciaisInvalidas();
@@ -87,9 +80,8 @@ public class UsuarioController {
         String token = gerarToken();
         Instant expiraEm = Instant.now().plus(VALIDADE_TOKEN);
 
-        // O Postman recebe o token. O banco recebe o hash e o vencimento.
+        // O Postman recebe o token. O JPA grava o hash e o vencimento ao concluir a transação.
         usuario.registrarToken(acesso.calcularHashDoToken(token), expiraEm);
-        usuarios.save(usuario);
 
         return new LoginResposta(token, expiraEm);
     }
@@ -98,6 +90,30 @@ public class UsuarioController {
     public DadosUsuario consultarPerfil(
             @RequestHeader(name = HttpHeaders.AUTHORIZATION, required = false) String autorizacao) {
         return dadosDoUsuario(acesso.autenticar(autorizacao));
+    }
+
+    @PutMapping("/me")
+    @Transactional
+    public DadosUsuario atualizarPerfil(
+            @RequestHeader(name = HttpHeaders.AUTHORIZATION, required = false) String autorizacao,
+            @RequestBody DadosPerfil dados) {
+        Usuario usuario = acesso.autenticar(autorizacao);
+        String nome = normalizarNome(dados.nome());
+        String email = normalizarEmail(dados.email());
+        validarDadosPessoais(nome, email);
+
+        if (!email.equals(usuario.getEmail()) && usuarios.existsByEmail(email)) {
+            throw emailEmUso();
+        }
+
+        usuario.atualizarPerfil(nome, email);
+        try {
+            // O banco também verifica se outra requisição gravou esse e-mail ao mesmo tempo.
+            usuarios.flush();
+        } catch (DataIntegrityViolationException erro) {
+            throw emailEmUso();
+        }
+        return dadosDoUsuario(usuario);
     }
 
     private DadosUsuario dadosDoUsuario(Usuario usuario) {
@@ -113,8 +129,24 @@ public class UsuarioController {
         return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
     }
 
+    private String normalizarNome(String nome) {
+        return nome == null ? "" : nome.strip();
+    }
+
     private String normalizarEmail(String email) {
         return email == null ? "" : email.strip().toLowerCase(Locale.ROOT);
+    }
+
+    private void validarDadosPessoais(String nome, String email) {
+        if (nome.isBlank() || !email.contains("@")) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Informe o nome e o e-mail.");
+        }
+
+        if (nome.length() > 255 || email.length() > 255) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Nome e e-mail devem ter até 255 caracteres.");
+        }
     }
 
     private boolean senhaAceitavel(String senha) {
@@ -128,10 +160,17 @@ public class UsuarioController {
         return new ResponseStatusException(HttpStatus.UNAUTHORIZED, "E-mail ou senha inválidos.");
     }
 
+    private ResponseStatusException emailEmUso() {
+        return new ResponseStatusException(HttpStatus.CONFLICT, "Já existe um usuário com esse e-mail.");
+    }
+
     public record DadosCadastro(String nome, String email, String senha) {
     }
 
     public record DadosLogin(String email, String senha) {
+    }
+
+    public record DadosPerfil(String nome, String email) {
     }
 
     public record DadosUsuario(Long id, String nome, String email, PapelUsuario papel) {

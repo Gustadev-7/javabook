@@ -11,3 +11,5 @@ Se a tarefa passar para o outro integrante, deixe uma nota breve abaixo dela com
   - Testes de acesso executados com H2 em memória. Casos descritos no [plano](../agents/plans.md#primeira-rota-protegida-rf02-e-rf03).
 - [ ] Restringir o cadastro do catálogo a administradores (RF03 e RF04)
   - Postman atualizado. Teste de inicialização aprovado e duas execuções da coleção com 36 requisições e 40 verificações, sem falhas. Aguardando revisão do resultado.
+- [ ] Atualizar nome e e-mail do próprio perfil (RF02)
+  - Postman atualizado. Teste de inicialização e duas execuções da coleção aprovados com H2 em memória. Aguardando revisão do resultado.
