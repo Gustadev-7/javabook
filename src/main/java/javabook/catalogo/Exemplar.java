@@ -96,4 +96,8 @@ public class Exemplar {
     public SituacaoExemplar getSituacao() {
         return situacao;
     }
+
+    public String tituloDoLivro() {
+        return livro.getTitulo();
+    }
 }

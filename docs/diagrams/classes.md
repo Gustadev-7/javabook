@@ -20,6 +20,7 @@ classDiagram
         +emprestarReservado() void
         +devolver() void
         +reservar() void
+        +tituloDoLivro() String
     }
 
     class Usuario {
@@ -66,11 +67,13 @@ classDiagram
         -LocalDate dataDevolucao
         -BigDecimal valorMulta
         ~registrarDevolucao(LocalDate dataDevolucao) void
+        ~renovar(int dias) void
     }
 
     class EmprestimoRepository {
         <<interface>>
         +buscarLivroId(Long id) Optional~Long~
+        +buscarLivroIdDoUsuario(Long id, Long usuarioId) Optional~Long~
     }
 
     class Reserva {
@@ -86,13 +89,16 @@ classDiagram
     class Circulacao {
         +registrarRetirada(Long usuarioId, String codigoExemplar) Emprestimo
         +entrarNaFila(Long livroId, Usuario leitor) Reserva
-        +renovar()
+        +renovar(Long emprestimoId, Long usuarioId) Emprestimo
+        +listarHistorico(Long usuarioId) List~Emprestimo~
         +registrarDevolucao(Long emprestimoId) Emprestimo
     }
 
     class EmprestimoController {
         +registrarRetirada(String autorizacao, DadosRetirada dados) RetiradaRegistrada
         +registrarDevolucao(String autorizacao, Long emprestimoId) DevolucaoRegistrada
+        +renovar(String autorizacao, Long emprestimoId) ResumoEmprestimo
+        +consultarHistorico(String autorizacao) List~ResumoEmprestimo~
     }
 
     class ReservaController {
@@ -129,7 +135,7 @@ classDiagram
 | `AcessoUsuario` | Identifica a conta pelo token e confere o papel exigido por cada operação. |
 | `UsuarioRepository` | Busca a conta cujo hash do token corresponde ao recebido e cujo vencimento ainda está no futuro. |
 | `Emprestimo` | Registra quem retirou qual cópia e em que datas. Começa na retirada e termina na devolução. |
-| `EmprestimoController` | Recebe pedidos de retirada e devolução e exige uma conta de operador ou administrador. |
+| `EmprestimoController` | Recebe pedidos de retirada e devolução da equipe e usa o token do leitor para o histórico e a renovação. |
 | `Reserva` | Registra quem está esperando pelo livro. Passa a apontar para uma cópia específica quando ela é separada. |
 | `ReservaController` | Identifica o leitor e registra a entrada na fila do livro indicado na rota. |
 | `Circulacao` | Coordena as regras que envolvem vários objetos. Por exemplo, registra uma devolução e separa a cópia para o próximo leitor da fila na mesma operação. |
@@ -174,7 +180,7 @@ A tabela segue os [conceitos de POO exigidos](../requirements.md#conceitos-de-po
 | 04 | Vetores e matrizes | Relatórios (RF13), como contagens por mês ou por categoria |
 | 07 e 09 | Herança, interfaces e polimorfismo | As exceções do catálogo já propõem herança. Interfaces e polimorfismo ainda precisam de um exemplo no código |
 | 08 | Fila (`Queue` com `LinkedList`) | A ordem das reservas vem do banco e pode ser representada em uma fila Java durante o processamento (RF08) |
-| 08 | Pilha | Histórico de locações (RF02), mostrando as mais recentes primeiro |
+| 08 | Pilha | `Circulacao.listarHistorico()` usa `ArrayDeque` para colocar o empréstimo mais recente no topo |
 | 08 | Conjuntos | Impedir que o mesmo usuário reserve o mesmo livro duas vezes (RF08) |
 | 08 | `HashMap` | Relatórios (RF13), como a contagem de locações por livro |
 | 11 | Threads | Aplicação a definir após a escolha de como gerar os avisos (RF12) |

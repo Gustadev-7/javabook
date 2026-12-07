@@ -1459,7 +1459,92 @@
                   "",
                   "if (pm.response.code === 201) {",
                   "    pm.variables.set(\"emprestimoId\", pm.response.json().id);",
+                  "}",
+                  "",
+                  "if (pm.response.code === 201) {",
+                  "    pm.variables.set(\"vencimentoOriginal\", pm.response.json().dataPrevistaDevolucao);",
                   "}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Tentar renovar sem token",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/emprestimos/{{emprestimoId}}/renovacao",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "emprestimos",
+                "{{emprestimoId}}",
+                "renovacao"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta HTTP 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Renovar meu empréstimo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenUsuario}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/emprestimos/{{emprestimoId}}/renovacao",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "emprestimos",
+                "{{emprestimoId}}",
+                "renovacao"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"A renovação acrescentou sete dias à data prevista\", function () {",
+                  "    const emprestimo = pm.response.json();",
+                  "    pm.expect(emprestimo.id).to.equal(Number(pm.variables.get(\"emprestimoId\")));",
+                  "    const esperado = Date.parse(pm.variables.get(\"vencimentoOriginal\")) + 7 * 24 * 60 * 60 * 1000;",
+                  "    pm.expect(Date.parse(emprestimo.dataPrevistaDevolucao)).to.equal(esperado);",
+                  "    pm.variables.set(\"vencimentoRenovado\", emprestimo.dataPrevistaDevolucao);",
+                  "});"
                 ]
               }
             }
@@ -1667,6 +1752,46 @@
                   "    pm.expect(devolucao.id).to.equal(Number(pm.variables.get(\"emprestimoId\")));",
                   "    pm.expect(Date.parse(devolucao.dataDevolucao)).to.be.a(\"number\").and.not.be.NaN;",
                   "    pm.expect(devolucao.valorMulta).to.equal(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Tentar renovar empréstimo devolvido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenUsuario}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/emprestimos/{{emprestimoId}}/renovacao",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "emprestimos",
+                "{{emprestimoId}}",
+                "renovacao"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta HTTP 409\", function () {",
+                  "    pm.response.to.have.status(409);",
                   "});"
                 ]
               }
@@ -2244,6 +2369,86 @@
           "response": []
         },
         {
+          "name": "Segundo leitor tenta renovar empréstimo de outro usuário",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenSegundoLeitor}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/emprestimos/{{emprestimoPrimeiroId}}/renovacao",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "emprestimos",
+                "{{emprestimoPrimeiroId}}",
+                "renovacao"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta HTTP 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Primeiro leitor tenta renovar com outra pessoa na fila",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenUsuario}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/emprestimos/{{emprestimoPrimeiroId}}/renovacao",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "emprestimos",
+                "{{emprestimoPrimeiroId}}",
+                "renovacao"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta HTTP 409\", function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
           "name": "Devolver a cópia para o segundo da fila",
           "request": {
             "method": "POST",
@@ -2453,6 +2658,132 @@
                   "    const codigo = pm.collectionVariables.get(\"codigoExemplar\");",
                   "    pm.expect(resultado.exemplares.find(copia => copia.codigo === codigo).situacao).to.equal(\"DISPONIVEL\");",
                   "    pm.expect(resultado.disponiveis).to.equal(1);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Tentar consultar histórico sem token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/emprestimos/me",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "emprestimos",
+                "me"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta HTTP 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Consultar histórico do primeiro leitor",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenUsuario}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/emprestimos/me",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "emprestimos",
+                "me"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Histórico pessoal está ordenado e preserva o prazo renovado\", function () {",
+                  "    const emprestimos = pm.response.json();",
+                  "    pm.expect(emprestimos.map(emprestimo => emprestimo.id)).to.deep.equal([",
+                  "        Number(pm.variables.get(\"emprestimoPrimeiroId\")),",
+                  "        Number(pm.variables.get(\"emprestimoId\"))",
+                  "    ]);",
+                  "    pm.expect(emprestimos[0].tituloLivro).to.equal(\"Dom Casmurro\");",
+                  "    pm.expect(emprestimos[1].dataPrevistaDevolucao).to.equal(pm.variables.get(\"vencimentoRenovado\"));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Consultar histórico do segundo leitor",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenSegundoLeitor}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/emprestimos/me",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "emprestimos",
+                "me"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Histórico mostra apenas o empréstimo do segundo leitor\", function () {",
+                  "    const emprestimos = pm.response.json();",
+                  "    pm.expect(emprestimos.map(emprestimo => emprestimo.id)).to.deep.equal([",
+                  "        Number(pm.variables.get(\"emprestimoSegundoId\"))",
+                  "    ]);",
                   "});"
                 ]
               }

@@ -99,3 +99,13 @@ O acesso administrativo ao cadastro faz parte do RF04. A etapa de teste da persi
 **Arquivos:** `Reserva.java`, `SituacaoReserva.java`, `ReservaRepository.java`, `ReservaController.java`, `Circulacao.java`, repositórios de livro, empréstimo e exemplar, `Exemplar.java`, `ExemplarController.java` e diagramas.
 
 **Como verificar depois da revisão:** colocar dois leitores na fila pela mesma cópia, recusar uma reserva duplicada, devolver e confirmar que só o primeiro pode retirar. Devolver novamente e conferir que a cópia foi separada para o segundo leitor.
+
+## Renovação e histórico (RF02 e RF09)
+
+**Status:** teste de inicialização, duas execuções completas da coleção e teste de renovação com cópia separada aprovados com H2 em memória.
+
+**Objetivo:** usar `POST /emprestimos/{id}/renovacao` para acrescentar sete dias corridos à data prevista atual e `GET /emprestimos/me` para consultar os próprios empréstimos.
+
+**Arquivos:** `EmprestimoController.java`, `Circulacao.java`, `Emprestimo.java`, repositórios de empréstimo e reserva, `Exemplar.java` e diagramas.
+
+**Como verificar depois da revisão:** conferir as datas antes e depois da renovação. Tentar renovar empréstimos devolvidos, de outro leitor e de livros com reserva pendente. Consultar o histórico de dois leitores e conferir a ordem e a separação dos dados.

@@ -64,6 +64,10 @@ public class Emprestimo {
         valorMulta = MULTA_POR_DIA.multiply(BigDecimal.valueOf(diasDeAtraso));
     }
 
+    void renovar(int dias) {
+        dataPrevistaDevolucao = dataPrevistaDevolucao.plusDays(dias);
+    }
+
     public Long getId() {
         return id;
     }

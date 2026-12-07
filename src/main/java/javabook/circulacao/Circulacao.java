@@ -1,6 +1,8 @@
 package javabook.circulacao;
 
 import java.time.LocalDate;
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
@@ -118,6 +120,32 @@ public class Circulacao {
 
         emprestimo.registrarDevolucao(LocalDate.now());
         return emprestimo;
+    }
+
+    @Transactional
+    public Emprestimo renovar(Long emprestimoId, Long usuarioId) {
+        Long livroId = emprestimos.buscarLivroIdDoUsuario(emprestimoId, usuarioId).orElseThrow(() ->
+                new ResponseStatusException(HttpStatus.NOT_FOUND, "Empréstimo não encontrado."));
+        bloquearLivro(livroId);
+
+        Emprestimo emprestimo = emprestimos.findById(emprestimoId).orElseThrow(() ->
+                new ResponseStatusException(HttpStatus.NOT_FOUND, "Empréstimo não encontrado."));
+        if (emprestimo.getDataDevolucao() != null) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "O empréstimo já foi devolvido.");
+        }
+        if (reservas.existsByLivroIdAndSituacaoIn(livroId, RESERVAS_PENDENTES)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "O livro tem reservas pendentes.");
+        }
+
+        emprestimo.renovar(PRAZO_EMPRESTIMO_DIAS);
+        return emprestimo;
+    }
+
+    public List<Emprestimo> listarHistorico(Long usuarioId) {
+        Deque<Emprestimo> pilha = new ArrayDeque<>();
+        // A consulta vem do mais antigo ao mais recente. Cada push coloca o próximo no topo.
+        emprestimos.findByUsuarioIdOrderByDataRetiradaAscIdAsc(usuarioId).forEach(pilha::push);
+        return List.copyOf(pilha);
     }
 
     private void emprestarCopia(Exemplar exemplar, Usuario leitor) {
