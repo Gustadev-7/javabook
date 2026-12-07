@@ -1,9 +1,11 @@
 package javabook.circulacao;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -41,10 +43,24 @@ public class EmprestimoController {
                 emprestimo.getDataPrevistaDevolucao());
     }
 
+    @PostMapping("/{id}/devolucao")
+    public DevolucaoRegistrada registrarDevolucao(
+            @RequestHeader(name = HttpHeaders.AUTHORIZATION, required = false) String autorizacao,
+            @PathVariable("id") Long emprestimoId) {
+        acesso.exigirEquipe(autorizacao);
+        Emprestimo emprestimo = circulacao.registrarDevolucao(emprestimoId);
+
+        return new DevolucaoRegistrada(
+                emprestimo.getId(), emprestimo.getDataDevolucao(), emprestimo.getValorMulta());
+    }
+
     public record DadosRetirada(Long usuarioId, String codigoExemplar) {
     }
 
     public record RetiradaRegistrada(Long id, Long usuarioId, String codigoExemplar,
             LocalDate dataRetirada, LocalDate dataPrevistaDevolucao) {
+    }
+
+    public record DevolucaoRegistrada(Long id, LocalDate dataDevolucao, BigDecimal valorMulta) {
     }
 }

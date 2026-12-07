@@ -99,7 +99,7 @@ Cada coluna marcada com `PK` identifica o registro na própria tabela. Uma `FK` 
 
 ## Empréstimo, reserva e devolução (RF07 a RF10)
 
-- **Empréstimo.** Cada registro liga um leitor à cópia que ele retirou. Na primeira etapa, a tabela guarda a data da retirada e prevê a devolução para sete dias corridos depois. A data de devolução e o valor da multa entram na etapa de devolução. Uma cópia pode ter vários empréstimos ao longo do tempo e só pode ter um em andamento por vez. A retirada bloqueia a linha da cópia até concluir a gravação para impedir que dois atendentes emprestem a mesma cópia ao mesmo tempo.
+- **Empréstimo.** Cada registro liga um leitor à cópia que ele retirou e prevê a devolução para sete dias corridos após a retirada. `data_devolucao` e `valor_multa` ficam vazios enquanto o empréstimo está em andamento. Uma cópia pode ter vários empréstimos ao longo do tempo e só pode ter um em andamento por vez. A retirada bloqueia a linha da cópia até concluir a gravação para impedir que dois atendentes emprestem a mesma cópia ao mesmo tempo.
 - **Fila.** Cada reserva liga um leitor ao livro que ele quer. Enquanto aguarda, o campo `exemplar_id` fica vazio. A ordem é dada pelo instante `feita_em`, com o `id` como desempate. Um leitor pode ter só uma reserva pendente para o mesmo livro.
 - **Retirada.** Quando uma cópia puder ser separada, a reserva do primeiro leitor recebe o `exemplar_id` e fica `AGUARDANDO_RETIRADA`. Só esse leitor pode retirar a cópia enquanto ela estiver separada. Para o pedido online de retirada de uma cópia já disponível, a proposta usa o mesmo fluxo de separação, respeitando a fila. No balcão, o operador pode abrir o empréstimo diretamente para uma cópia livre.
 - **Renovação.** A operação altera a data prevista de devolução de um empréstimo em andamento se o livro estiver sem reservas pendentes. Tanto a espera quanto a retirada pendente contam como reserva pendente.
@@ -109,7 +109,7 @@ Cada coluna marcada com `PK` identifica o registro na própria tabela. Uma `FK` 
 
 ## Multas, avisos e relatórios (RF11 a RF13)
 
-- **Multa.** As datas do empréstimo permitem calcular o atraso. A proposta registra o valor calculado na devolução em `valor_multa`. Valor diário, eventual taxa de locação e forma de registrar pagamento ainda precisam de decisão.
+- **Multa.** Na devolução, o sistema grava em `valor_multa` R$ 1,00 por dia corrido após o vencimento. Na data prevista ou antes dela, grava R$ 0,00. O empréstimo é gratuito. A forma de registrar pagamento ainda precisa de decisão.
 - **Avisos.** A proposta é montar os avisos quando o leitor consulta a API. Os empréstimos mostram confirmações, vencimentos próximos e atrasos. Uma reserva com cópia separada mostra um aviso de retirada. Essa abordagem depende da aceitação do professor para avisos por consulta.
 - **Relatórios.** Consultas sobre os registros existentes podem mostrar livros mais emprestados, leitores com movimentação no período, atrasos e multas, além das retiradas e devoluções do acervo. A definição de usuário ativo e o tratamento de multas já pagas ainda precisam ser confirmados.
 

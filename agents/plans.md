@@ -79,3 +79,13 @@ O acesso administrativo ao cadastro faz parte do RF04. A etapa de teste da persi
 **Arquivos:** pacote `javabook.circulacao`, classes `Exemplar`, `ExemplarRepository` e `AcessoUsuario`, além dos diagramas de [classes](../docs/diagrams/classes.md) e [entidade-relacionamento](../docs/diagrams/entity-relationship.md).
 
 **Como verificar depois da revisão:** realizar a retirada e consultar o exemplar para ver a situação `EMPRESTADO`. Repetir a retirada da mesma cópia para verificar `409`. Conferir `403` ao tentar registrar a retirada com um token de leitor.
+
+## Devolução e multa (RF10 e RF11)
+
+**Status:** teste de inicialização, duas execuções da coleção e testes de atraso e devolução simultânea aprovados com H2 em memória.
+
+**Objetivo:** registrar a devolução em `POST /emprestimos/{id}/devolucao`, liberar a cópia e calcular R$ 1,00 por dia corrido de atraso.
+
+**Arquivos:** `Emprestimo.java`, `EmprestimoController.java`, `EmprestimoRepository.java`, `Circulacao.java`, `Exemplar.java` e os diagramas de [classes](../docs/diagrams/classes.md) e [entidade-relacionamento](../docs/diagrams/entity-relationship.md).
+
+**Como verificar depois da revisão:** devolver no prazo e conferir multa zero e exemplar disponível. Em um H2 isolado, ajustar a data prevista de um empréstimo de teste para simular atraso e conferir o valor gravado. Repetir a devolução para verificar `409` e testar os papéis de acesso.

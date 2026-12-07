@@ -64,6 +64,13 @@ public class Exemplar {
         situacao = SituacaoExemplar.EMPRESTADO;
     }
 
+    public void devolver() {
+        if (situacao != SituacaoExemplar.EMPRESTADO) {
+            throw new ExemplarNaoEmprestadoException();
+        }
+        situacao = SituacaoExemplar.DISPONIVEL;
+    }
+
     public Long getId() {
         return id;
     }

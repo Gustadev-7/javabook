@@ -1451,7 +1451,11 @@
                   "    pm.expect(emprestimo.codigoExemplar).to.equal(pm.collectionVariables.get(\"codigoExemplar\"));",
                   "    const prazo = Date.parse(emprestimo.dataPrevistaDevolucao) - Date.parse(emprestimo.dataRetirada);",
                   "    pm.expect(prazo).to.equal(7 * 24 * 60 * 60 * 1000);",
-                  "});"
+                  "});",
+                  "",
+                  "if (pm.response.code === 201) {",
+                  "    pm.variables.set(\"emprestimoId\", pm.response.json().id);",
+                  "}"
                 ]
               }
             }
@@ -1539,6 +1543,207 @@
                   "    const exemplar = resultado.exemplares.find(copia => copia.codigo === codigo);",
                   "    pm.expect(exemplar.situacao).to.equal(\"EMPRESTADO\");",
                   "    pm.expect(resultado.disponiveis).to.equal(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Tentar devolver sem token",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/emprestimos/{{emprestimoId}}/devolucao",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "emprestimos",
+                "{{emprestimoId}}",
+                "devolucao"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta HTTP 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Leitor tenta registrar devolução",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenUsuario}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/emprestimos/{{emprestimoId}}/devolucao",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "emprestimos",
+                "{{emprestimoId}}",
+                "devolucao"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta HTTP 403\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Registrar devolução no prazo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/emprestimos/{{emprestimoId}}/devolucao",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "emprestimos",
+                "{{emprestimoId}}",
+                "devolucao"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Devolução do mesmo empréstimo sem multa\", function () {",
+                  "    const devolucao = pm.response.json();",
+                  "    pm.expect(devolucao.id).to.equal(Number(pm.variables.get(\"emprestimoId\")));",
+                  "    pm.expect(Date.parse(devolucao.dataDevolucao)).to.be.a(\"number\").and.not.be.NaN;",
+                  "    pm.expect(devolucao.valorMulta).to.equal(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Tentar devolver o mesmo empréstimo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/emprestimos/{{emprestimoId}}/devolucao",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "emprestimos",
+                "{{emprestimoId}}",
+                "devolucao"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta HTTP 409\", function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Consultar exemplar após a devolução",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/livros/{{livroId}}/exemplares",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "livros",
+                "{{livroId}}",
+                "exemplares"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"A cópia voltou a ficar disponível\", function () {",
+                  "    const resultado = pm.response.json();",
+                  "    const codigo = pm.collectionVariables.get(\"codigoExemplar\");",
+                  "    const exemplar = resultado.exemplares.find(copia => copia.codigo === codigo);",
+                  "    pm.expect(exemplar.situacao).to.equal(\"DISPONIVEL\");",
+                  "    pm.expect(resultado.disponiveis).to.equal(1);",
                   "});"
                 ]
               }

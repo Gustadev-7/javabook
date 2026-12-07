@@ -9,6 +9,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import javabook.catalogo.Exemplar;
 import javabook.catalogo.ExemplarIndisponivelException;
+import javabook.catalogo.ExemplarNaoEmprestadoException;
 import javabook.catalogo.ExemplarRepository;
 import javabook.usuarios.PapelUsuario;
 import javabook.usuarios.Usuario;
@@ -56,5 +57,25 @@ public class Circulacao {
         LocalDate dataRetirada = LocalDate.now();
         LocalDate dataPrevistaDevolucao = dataRetirada.plusDays(PRAZO_EMPRESTIMO_DIAS);
         return emprestimos.save(new Emprestimo(leitor, exemplar, dataRetirada, dataPrevistaDevolucao));
+    }
+
+    @Transactional
+    public Emprestimo registrarDevolucao(Long emprestimoId) {
+        Emprestimo emprestimo = emprestimos.findParaDevolucaoById(emprestimoId).orElseThrow(() ->
+                new ResponseStatusException(HttpStatus.NOT_FOUND, "Empréstimo não encontrado."));
+
+        if (emprestimo.getDataDevolucao() != null) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "O empréstimo já foi devolvido.");
+        }
+
+        try {
+            emprestimo.getExemplar().devolver();
+        } catch (ExemplarNaoEmprestadoException erro) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, erro.getMessage(), erro);
+        }
+
+        // O JPA grava a disponibilidade da cópia e os dados da devolução juntos.
+        emprestimo.registrarDevolucao(LocalDate.now());
+        return emprestimo;
     }
 }

@@ -15,3 +15,5 @@ Se a tarefa passar para o outro integrante, deixe uma nota breve abaixo dela com
   - Postman atualizado. Teste de inicialização e duas execuções da coleção aprovados com H2 em memória. Aguardando revisão do resultado.
 - [ ] Registrar a retirada presencial de um exemplar (RF07)
   - Postman atualizado. Teste de inicialização, duas execuções da coleção e teste de retirada simultânea aprovados com H2 em memória. Aguardando revisão do resultado.
+- [ ] Registrar devolução e calcular multa por atraso (RF10 e RF11)
+  - Postman atualizado. Teste de inicialização, duas execuções da coleção e casos de vencimento, atraso e devolução simultânea passaram no H2 em memória. Aguardando revisão do resultado.

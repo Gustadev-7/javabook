@@ -62,6 +62,13 @@ classDiagram
         -LocalDate dataRetirada
         -LocalDate dataPrevistaDevolucao
         -LocalDate dataDevolucao
+        -BigDecimal valorMulta
+        ~registrarDevolucao(LocalDate dataDevolucao) void
+    }
+
+    class EmprestimoRepository {
+        <<interface>>
+        +findParaDevolucaoById(Long id) Optional~Emprestimo~
     }
 
     class Reserva {
@@ -73,18 +80,20 @@ classDiagram
         +registrarRetirada(Long usuarioId, String codigoExemplar) Emprestimo
         +solicitarRetirada()
         +renovar()
-        +devolver()
+        +registrarDevolucao(Long emprestimoId) Emprestimo
     }
 
     class EmprestimoController {
         +registrarRetirada(String autorizacao, DadosRetirada dados) RetiradaRegistrada
+        +registrarDevolucao(String autorizacao, Long emprestimoId) DevolucaoRegistrada
     }
 
     UsuarioController ..> AcessoUsuario : autentica perfil
     LivroController ..> AcessoUsuario : exige administrador
     ExemplarController ..> AcessoUsuario : exige administrador
     EmprestimoController ..> AcessoUsuario : exige operador ou administrador
-    EmprestimoController ..> Circulacao : registra retirada
+    EmprestimoController ..> Circulacao : registra retirada e devolucao
+    Circulacao ..> EmprestimoRepository : busca emprestimo para devolucao
     AcessoUsuario ..> UsuarioRepository : consulta token vigente
     UsuarioRepository ..> Usuario : busca conta
     Livro "1" -- "0..*" Exemplar : possui
@@ -108,7 +117,7 @@ classDiagram
 | `AcessoUsuario` | Identifica a conta pelo token e confere o papel exigido por cada operação. |
 | `UsuarioRepository` | Busca a conta cujo hash do token corresponde ao recebido e cujo vencimento ainda está no futuro. |
 | `Emprestimo` | Registra quem retirou qual cópia e em que datas. Começa na retirada e termina na devolução. |
-| `EmprestimoController` | Recebe o pedido de retirada e exige uma conta de operador ou administrador. |
+| `EmprestimoController` | Recebe pedidos de retirada e devolução e exige uma conta de operador ou administrador. |
 | `Reserva` | Registra quem está esperando pelo livro. Passa a apontar para uma cópia específica quando ela é separada. |
 | `Circulacao` | Coordena as regras que envolvem vários objetos. Por exemplo, registra uma devolução e separa a cópia para o próximo leitor da fila na mesma operação. |
 
@@ -124,7 +133,7 @@ Quando a cópia está separada, só o leitor indicado pela reserva pode retirá-
 
 ## Multas, avisos e relatórios
 
-- **Multa.** As datas do empréstimo permitem calcular os dias de atraso. A proposta guarda no próprio empréstimo o valor calculado na devolução.
+- **Multa.** O empréstimo guarda o valor calculado na devolução. A multa é de R$ 1,00 por dia de atraso.
 - **Avisos.** Se a consulta pela API for aceita, as confirmações, os avisos de prazo e os avisos de retirada podem ser montados com base em empréstimos e reservas.
 - **Relatórios.** As consultas ao catálogo e ao histórico podem produzir relatórios de movimentação, usuários ativos, inadimplência e livros mais emprestados.
 
@@ -142,7 +151,7 @@ A tabela segue os [conceitos de POO exigidos](../requirements.md#conceitos-de-po
 | 05 | Passagem de parâmetros | `adicionarExemplar(Exemplar exemplar)` recebe uma referência ao objeto e altera esse mesmo exemplar, ligando-o ao livro |
 | 06 | Associação de objetos | Associação bidirecional entre `Livro` e `Exemplar` |
 | 08 | Collections | `List<Exemplar>` em `Livro`, implementada com `ArrayList` |
-| 10 | Tratamento de exceções | `ExemplarIndisponivelException`, lançada por `emprestar()`, e `ExemplarJaDisponivelException`, lançada por `devolver()` |
+| 10 | Tratamento de exceções | `ExemplarIndisponivelException`, lançada por `emprestar()`, e `ExemplarNaoEmprestadoException`, lançada por `devolver()` |
 
 ### Previstos para outras partes
 

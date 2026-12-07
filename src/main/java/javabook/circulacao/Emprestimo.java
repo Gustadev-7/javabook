@@ -1,6 +1,8 @@
 package javabook.circulacao;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -17,6 +19,8 @@ import javabook.usuarios.Usuario;
 @Entity
 @Table(name = "emprestimo")
 public class Emprestimo {
+
+    private static final BigDecimal MULTA_POR_DIA = new BigDecimal("1.00");
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -36,6 +40,12 @@ public class Emprestimo {
     @Column(name = "data_prevista_devolucao", nullable = false)
     private LocalDate dataPrevistaDevolucao;
 
+    @Column(name = "data_devolucao")
+    private LocalDate dataDevolucao;
+
+    @Column(name = "valor_multa", precision = 19, scale = 2)
+    private BigDecimal valorMulta;
+
     protected Emprestimo() {
     }
 
@@ -45,6 +55,13 @@ public class Emprestimo {
         this.exemplar = exemplar;
         this.dataRetirada = dataRetirada;
         this.dataPrevistaDevolucao = dataPrevistaDevolucao;
+    }
+
+    void registrarDevolucao(LocalDate dataDevolucao) {
+        this.dataDevolucao = dataDevolucao;
+        // A diferença é negativa antes do vencimento, então usamos zero nesses casos.
+        long diasDeAtraso = Math.max(0, ChronoUnit.DAYS.between(dataPrevistaDevolucao, dataDevolucao));
+        valorMulta = MULTA_POR_DIA.multiply(BigDecimal.valueOf(diasDeAtraso));
     }
 
     public Long getId() {
@@ -65,5 +82,13 @@ public class Emprestimo {
 
     public LocalDate getDataPrevistaDevolucao() {
         return dataPrevistaDevolucao;
+    }
+
+    public LocalDate getDataDevolucao() {
+        return dataDevolucao;
+    }
+
+    public BigDecimal getValorMulta() {
+        return valorMulta;
     }
 }
