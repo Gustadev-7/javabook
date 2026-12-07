@@ -13,6 +13,8 @@ Adicione cada guia ao índice quando ele for escrito. O primeiro tema previsto �
 
 ## Índice
 
+- [Visão geral do sistema](visao-geral-do-sistema.md) explica o JavaBook de ponta a ponta: camadas, caminho de uma requisição, cada parte do sistema, rotas, conceitos de POO e perguntas prováveis da apresentação.
+
 - [Pacote catálogo — livros](pacote-catalogo-livros.md) explica o caminho do cadastro e da busca, do Postman ao H2.
 - [Pacote catálogo — exemplares](pacote-catalogo-exemplares.md) explica como associar cópias físicas a um livro, contar o acervo e testar as rotas no Postman.
 - [Livro e Exemplar](livro-e-exemplar.md): por que a obra e a cópia física são classes e tabelas separadas.
