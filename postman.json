@@ -2792,6 +2792,92 @@
           "response": []
         }
       ]
+    },
+    {
+      "name": "Avisos",
+      "description": "A API devolve a lista preparada pelo agendador. Para demonstrar um aviso, prepare um empréstimo aberto ou uma reserva separada e consulte depois que o agendador atualizar os dados. O intervalo padrão é de um minuto.",
+      "item": [
+        {
+          "name": "Consultar avisos sem token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/avisos/me",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "avisos",
+                "me"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta HTTP 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Consultar meus avisos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenUsuario}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/avisos/me",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "avisos",
+                "me"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Avisos têm tipo, mensagem e dados da cópia\", function () {",
+                  "    const avisos = pm.response.json();",
+                  "    pm.expect(avisos).to.be.an(\"array\");",
+                  "    avisos.forEach(aviso => {",
+                  "        pm.expect(aviso).to.have.all.keys(\"tipo\", \"tituloLivro\", \"codigoExemplar\", \"dataPrevistaDevolucao\", \"mensagem\");",
+                  "        pm.expect(aviso.mensagem).to.be.a(\"string\").and.not.be.empty;",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
     }
   ],
   "variable": [

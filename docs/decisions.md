@@ -23,11 +23,12 @@ Registre aqui as decisões que afetam mais de uma tarefa. Para cada decisão, an
 - **Devolução e multa (RF10 e RF11).** Operadores e administradores registram a devolução. O empréstimo é gratuito. A partir do dia seguinte ao vencimento, a multa é de R$ 1,00 por dia corrido de atraso. A devolução registra a data e o valor calculado e encaminha a cópia na mesma transação.
 - **Fila de reservas (RF08 e RF10).** Um leitor autenticado entra na fila quando o livro tem cópias e nenhuma está disponível. Cada leitor pode ter uma reserva pendente por livro. Na devolução, a primeira reserva em espera recebe a cópia. A equipe registra a retirada apenas para o leitor indicado. As operações que mudam a disponibilidade do livro usam o mesmo bloqueio no banco para preservar a ordem.
 - **Renovação e histórico (RF02 e RF09).** O leitor consulta os próprios empréstimos do mais recente ao mais antigo e pode renovar um empréstimo em andamento quando o livro está sem reservas pendentes. Cada renovação acrescenta sete dias corridos à data prevista atual.
+- **Avisos (RF12).** Uma tarefa do Spring prepara os avisos a cada minuto com base nos empréstimos em andamento e nas reservas aguardando retirada. O lembrete começa dois dias corridos antes do vencimento e o aviso de atraso começa no dia seguinte. `GET /avisos/me` devolve a lista da conta autenticada. A lista é reconstruída a partir do banco a cada execução.
 
 ## Organização dos pacotes
 
 - Usar `javabook` como pacote raiz e como identificador de grupo do Maven (`groupId`).
-- Manter a classe que inicia a aplicação e a rota inicial de status no pacote raiz. Criar `javabook.catalogo` ao implementar livros e exemplares, `javabook.usuarios` ao implementar perfil e acesso e `javabook.circulacao` ao implementar empréstimos e reservas. Criar cada pacote quando houver código para ele.
+- Manter a classe que inicia a aplicação e a rota inicial de status no pacote raiz. Usar `javabook.catalogo` para livros e exemplares, `javabook.usuarios` para perfil e acesso, `javabook.circulacao` para empréstimos e reservas e `javabook.avisos` para os avisos periódicos. Criar cada pacote quando houver código para ele.
 - Na migração, mover a classe principal e o teste para `src/main/java/javabook/` e `src/test/java/javabook/`. Ajustar as declarações de pacote e o `groupId` do projeto no `pom.xml`. Confirmar a compilação e a inicialização com o Maven Wrapper.
 
 ## Decisões em aberto
@@ -36,5 +37,4 @@ Registre aqui as decisões que afetam mais de uma tarefa. Para cada decisão, an
 - **Acervo e retirada (RF04 e RF07).** Confirmar se a entrega final cobre só exemplares físicos e retirada presencial e se o professor espera um pedido online além do registro no balcão. Acervo digital e envio dependem dessa revisão.
 - **Prazo de retirada (RF08 a RF10).** Definir o prazo para retirar uma cópia separada.
 - **Financeiro (RF11).** Definir se o sistema registrará quitação das multas.
-- **Avisos (RF12).** Confirmar se gerar os avisos quando o leitor consulta a API no Postman atende ao requisito de notificações automáticas.
 - **Relatórios (RF13).** Definir o que conta como usuário ativo, inadimplência e movimentação do acervo.

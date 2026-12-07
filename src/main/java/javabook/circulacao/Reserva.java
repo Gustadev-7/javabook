@@ -68,8 +68,12 @@ public class Reserva {
         return id;
     }
 
-    Usuario getUsuario() {
+    public Usuario getUsuario() {
         return usuario;
+    }
+
+    public Exemplar getExemplar() {
+        return exemplar;
     }
 
     public SituacaoReserva getSituacao() {

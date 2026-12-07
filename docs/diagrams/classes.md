@@ -105,6 +105,23 @@ classDiagram
         +reservar(String autorizacao, Long livroId) ReservaRegistrada
     }
 
+    class Aviso {
+        +Tipo tipo
+        +String tituloLivro
+        +String codigoExemplar
+        +LocalDate dataPrevistaDevolucao
+        +String mensagem
+    }
+
+    class Avisos {
+        +atualizar() void
+        +listarPara(Long usuarioId) List~Aviso~
+    }
+
+    class AvisoController {
+        +consultar(String autorizacao) List~Aviso~
+    }
+
     UsuarioController ..> AcessoUsuario : autentica perfil
     LivroController ..> AcessoUsuario : exige administrador
     ExemplarController ..> AcessoUsuario : exige administrador
@@ -112,6 +129,11 @@ classDiagram
     EmprestimoController ..> Circulacao : registra retirada e devolucao
     Circulacao ..> EmprestimoRepository : busca emprestimo
     ReservaController ..> Circulacao : insere na fila
+    AvisoController ..> AcessoUsuario : identifica a conta
+    AvisoController ..> Avisos : consulta a lista
+    Avisos ..> EmprestimoRepository : consulta emprestimos abertos
+    Avisos ..> Reserva : consulta copias separadas
+    Avisos ..> Aviso : prepara a lista
     AcessoUsuario ..> UsuarioRepository : consulta token vigente
     UsuarioRepository ..> Usuario : busca conta
     Livro "1" -- "0..*" Exemplar : possui
@@ -138,6 +160,8 @@ classDiagram
 | `EmprestimoController` | Recebe pedidos de retirada e devolução da equipe e usa o token do leitor para o histórico e a renovação. |
 | `Reserva` | Registra quem está esperando pelo livro. Passa a apontar para uma cópia específica quando ela é separada. |
 | `ReservaController` | Identifica o leitor e registra a entrada na fila do livro indicado na rota. |
+| `Avisos` | Prepara periodicamente os avisos de cada conta a partir dos empréstimos e reservas. |
+| `AvisoController` | Identifica a conta pelo token e devolve os avisos preparados. |
 | `Circulacao` | Coordena as regras que envolvem vários objetos. Por exemplo, registra uma devolução e separa a cópia para o próximo leitor da fila na mesma operação. |
 
 Quando a cópia está separada, só o leitor indicado pela reserva pode retirá-la. Uma renovação exige um empréstimo em andamento e um livro sem reservas pendentes. A fila segue a ordem dos pedidos, com o identificador da reserva como desempate.
@@ -153,7 +177,7 @@ Quando a cópia está separada, só o leitor indicado pela reserva pode retirá-
 ## Multas, avisos e relatórios
 
 - **Multa.** O empréstimo guarda o valor calculado na devolução. A multa é de R$ 1,00 por dia de atraso.
-- **Avisos.** Se a consulta pela API for aceita, as confirmações, os avisos de prazo e os avisos de retirada podem ser montados com base em empréstimos e reservas.
+- **Avisos.** O Spring agenda a geração de avisos em segundo plano. O Postman consulta o resultado como painel, usando o token do leitor.
 - **Relatórios.** As consultas ao catálogo e ao histórico podem produzir relatórios de movimentação, usuários ativos, inadimplência e livros mais emprestados.
 
 As [questões em aberto](../requirements.md#questões-para-discutir) incluem prazos, envio e acervo digital. O [guia de Livro e Exemplar](../guides/livro-e-exemplar.md) detalha o primeiro recorte do catálogo.
@@ -183,6 +207,6 @@ A tabela segue os [conceitos de POO exigidos](../requirements.md#conceitos-de-po
 | 08 | Pilha | `Circulacao.listarHistorico()` usa `ArrayDeque` para colocar o empréstimo mais recente no topo |
 | 08 | Conjuntos | Impedir que o mesmo usuário reserve o mesmo livro duas vezes (RF08) |
 | 08 | `HashMap` | Relatórios (RF13), como a contagem de locações por livro |
-| 11 | Threads | Aplicação a definir após a escolha de como gerar os avisos (RF12) |
+| 11 | Threads | O agendador do Spring executa `Avisos.atualizar()` fora da thread que responde ao Postman (RF12) |
 
 Uma alternativa já cobriria herança no catálogo: tornar `Exemplar` abstrato, com `ExemplarFisico` e `ExemplarDigital`. Ela fica de fora por enquanto porque os exemplares digitais ainda são uma questão em aberto e o RF05 fala só de cópias físicas.

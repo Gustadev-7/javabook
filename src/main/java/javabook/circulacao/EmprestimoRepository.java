@@ -18,4 +18,7 @@ public interface EmprestimoRepository extends JpaRepository<Emprestimo, Long> {
 
     @EntityGraph(attributePaths = {"exemplar", "exemplar.livro"})
     List<Emprestimo> findByUsuarioIdOrderByDataRetiradaAscIdAsc(Long usuarioId);
+
+    @EntityGraph(attributePaths = {"usuario", "exemplar", "exemplar.livro"})
+    List<Emprestimo> findByDataDevolucaoIsNullOrderByIdAsc();
 }

@@ -21,3 +21,5 @@ Se a tarefa passar para o outro integrante, deixe uma nota breve abaixo dela com
   - Postman atualizado. Teste de inicialização, duas execuções da coleção e teste de reserva simultânea passaram no H2 em memória. Aguardando revisão do resultado.
 - [ ] Renovar empréstimo sem reserva pendente e consultar histórico próprio (RF02 e RF09)
   - Postman atualizado. Teste de inicialização, duas execuções da coleção e bloqueio de renovação com cópia separada passaram no H2 em memória. Aguardando revisão do resultado.
+- [ ] Gerar avisos em segundo plano e listar os avisos do leitor (RF12)
+  - Postman atualizado. Teste de inicialização, duas execuções da coleção e verificação dos quatro tipos de aviso no agendador passaram no H2 em memória. Aguardando revisão do resultado.

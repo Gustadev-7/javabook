@@ -109,3 +109,13 @@ O acesso administrativo ao cadastro faz parte do RF04. A etapa de teste da persi
 **Arquivos:** `EmprestimoController.java`, `Circulacao.java`, `Emprestimo.java`, repositórios de empréstimo e reserva, `Exemplar.java` e diagramas.
 
 **Como verificar depois da revisão:** conferir as datas antes e depois da renovação. Tentar renovar empréstimos devolvidos, de outro leitor e de livros com reserva pendente. Consultar o histórico de dois leitores e conferir a ordem e a separação dos dados.
+
+## Avisos automáticos (RF12)
+
+**Status:** teste de inicialização, duas execuções completas da coleção e testes dos avisos gerados pelo agendador aprovados no H2 em memória.
+
+**Objetivo:** gerar em segundo plano confirmações de empréstimo, lembretes de vencimento, avisos de atraso e avisos de reserva pronta. Consultar os avisos da própria conta em `GET /avisos/me`.
+
+**Arquivos:** pacote `javabook.avisos`, `JavaBookApplication.java`, repositórios de empréstimo e reserva, `Reserva.java` e diagramas.
+
+**Como verificar depois da revisão:** criar empréstimos com vencimentos diferentes e separar uma reserva, aguardar a atualização agendada e conferir os quatro tipos no Postman. Conferir que outro leitor vê apenas os próprios avisos.
