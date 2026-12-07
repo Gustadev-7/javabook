@@ -311,6 +311,159 @@
           "response": []
         }
       ]
+    },
+    {
+      "name": "Usuários",
+      "description": "Execute o cadastro primeiro. Ele gera um e-mail de teste novo e os dois logins reutilizam esse e-mail.",
+      "item": [
+        {
+          "name": "Cadastrar usuário",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const identificador = pm.variables.replaceIn(\"{{$guid}}\");",
+                  "pm.collectionVariables.set(\"usuarioEmail\", \"leitor.\" + identificador + \"@example.com\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Cadastro retorna 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"Conta de leitor criada sem expor credenciais\", function () {",
+                  "    const usuario = pm.response.json();",
+                  "    pm.expect(usuario.id).to.be.a(\"number\");",
+                  "    pm.expect(usuario.email).to.equal(pm.collectionVariables.get(\"usuarioEmail\"));",
+                  "    pm.expect(usuario.papel).to.equal(\"LEITOR\");",
+                  "    pm.expect(usuario).to.have.all.keys(\"id\", \"nome\", \"email\", \"papel\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Leitor de Teste\",\n  \"email\": \"{{usuarioEmail}}\",\n  \"senha\": \"SenhaDeTeste123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/usuarios",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "usuarios"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Entrar com senha correta",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Login retorna 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Login devolve um token com vencimento futuro\", function () {",
+                  "    const login = pm.response.json();",
+                  "    pm.expect(login.token).to.be.a(\"string\").and.not.be.empty;",
+                  "    pm.expect(Date.parse(login.expiraEm)).to.be.greaterThan(Date.now());",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{usuarioEmail}}\",\n  \"senha\": \"SenhaDeTeste123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/usuarios/login",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "usuarios",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Tentar entrar com senha incorreta",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Senha incorreta retorna 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{usuarioEmail}}\",\n  \"senha\": \"SenhaIncorreta123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/usuarios/login",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "usuarios",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
     }
   ],
   "variable": [
@@ -321,6 +474,11 @@
     },
     {
       "key": "codigoExemplar",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "usuarioEmail",
       "value": "",
       "type": "string"
     }

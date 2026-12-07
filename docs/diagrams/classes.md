@@ -23,7 +23,11 @@ classDiagram
     class Usuario {
         -String nome
         -String email
+        -String senhaHash
         -PapelUsuario papel
+        -String tokenHash
+        -Instant tokenExpiraEm
+        ~registrarToken(String tokenHash, Instant expiraEm) void
     }
 
     class Emprestimo {
@@ -60,7 +64,7 @@ classDiagram
 | --- | --- |
 | `Livro` | Guarda os dados do catálogo e conta suas cópias. Uma cópia é vinculada a um único livro no cadastro, com um código único. |
 | `Exemplar` | Representa uma cópia física. Sua situação muda conforme a circulação. Os estados são disponível, emprestado e reservado para retirada. |
-| `Usuario` | Representa a conta, o perfil e o papel. Se o login por token for adotado, a própria conta guarda o hash do token ativo e o vencimento. |
+| `Usuario` | Representa a conta, o perfil e o papel. A própria conta guarda o hash do token ativo e o vencimento. Um novo login substitui esses valores. |
 | `Emprestimo` | Registra quem retirou qual cópia e em que datas. Começa na retirada e termina na devolução. |
 | `Reserva` | Registra quem está esperando pelo livro. Passa a apontar para uma cópia específica quando ela é separada. |
 | `Circulacao` | Coordena as regras que envolvem vários objetos. Por exemplo, registra uma devolução e separa a cópia para o próximo leitor da fila na mesma operação. |

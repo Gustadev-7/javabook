@@ -94,7 +94,7 @@ Cada coluna marcada com `PK` identifica o registro na própria tabela. Uma `FK` 
 
 - `usuario` guarda nome, e-mail, verificação da senha por hash e papel. Os papéis sugeridos são `LEITOR`, `OPERADOR` e `ADMIN`. O cadastro público cria um leitor. A dupla ainda define como criar as primeiras contas da equipe e quais permissões cada papel terá.
 - O histórico do leitor vem dos empréstimos associados ao seu usuário. A mesma conta serve para acessar e atualizar o próprio perfil.
-- Se a dupla adotar o login com token no banco, `usuario` guarda o hash do token ativo e seu vencimento. O Postman recebe o token no login e o envia nas próximas chamadas. A proposta mantém uma sessão ativa por usuário. Um novo login invalida o token anterior.
+- `usuario` guarda o hash do token ativo e seu vencimento. Esses campos ficam vazios até o primeiro login. O Postman recebe o token no login e o envia nas chamadas que exigem autenticação. Um novo login substitui o hash e o vencimento, mantendo um token ativo por conta.
 - Se a entrega fizer parte do escopo, a modelagem também precisa incluir o endereço e os dados para acompanhar o envio.
 
 ## Empréstimo, reserva e devolução (RF07 a RF10)
