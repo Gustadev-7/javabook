@@ -34,6 +34,20 @@ classDiagram
         +consultarPerfil(String autorizacao) DadosUsuario
     }
 
+    class AcessoUsuario {
+        +autenticar(String autorizacao) Usuario
+        +exigirAdministrador(String autorizacao) void
+        ~calcularHashDoToken(String token) String
+    }
+
+    class LivroController {
+        +cadastrar(String autorizacao, DadosLivro dados) Livro
+    }
+
+    class ExemplarController {
+        +cadastrar(Long livroId, String autorizacao, DadosExemplar dados) Exemplar
+    }
+
     class UsuarioRepository {
         <<interface>>
         +findByTokenHashAndTokenExpiraEmAfter(String tokenHash, Instant agora) Optional~Usuario~
@@ -57,7 +71,10 @@ classDiagram
         +devolver()
     }
 
-    UsuarioController ..> UsuarioRepository : consulta token vigente
+    UsuarioController ..> AcessoUsuario : autentica perfil
+    LivroController ..> AcessoUsuario : exige administrador
+    ExemplarController ..> AcessoUsuario : exige administrador
+    AcessoUsuario ..> UsuarioRepository : consulta token vigente
     UsuarioRepository ..> Usuario : busca conta
     Livro "1" -- "0..*" Exemplar : possui
     Usuario "1" -- "0..*" Emprestimo : realiza
@@ -77,6 +94,7 @@ classDiagram
 | `Exemplar` | Representa uma cópia física. Sua situação muda conforme a circulação. Os estados são disponível, emprestado e reservado para retirada. |
 | `Usuario` | Representa a conta, o perfil e o papel. A própria conta guarda o hash do token ativo e o vencimento. Um novo login substitui esses valores. |
 | `UsuarioController` | Na consulta do perfil, lê o cabeçalho de autorização e devolve os dados básicos da conta identificada pelo token. |
+| `AcessoUsuario` | Identifica a conta pelo token e confere o papel administrativo quando a operação exige. |
 | `UsuarioRepository` | Busca a conta cujo hash do token corresponde ao recebido e cujo vencimento ainda está no futuro. |
 | `Emprestimo` | Registra quem retirou qual cópia e em que datas. Começa na retirada e termina na devolução. |
 | `Reserva` | Registra quem está esperando pelo livro. Passa a apontar para uma cópia específica quando ela é separada. |

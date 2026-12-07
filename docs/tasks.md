@@ -8,4 +8,6 @@ Se a tarefa passar para o outro integrante, deixe uma nota breve abaixo dela com
 
 - [x] Modelar Livro e Exemplar (DER e diagrama de classes) — Gustavo
 - [ ] Consultar o próprio perfil com token (RF02 e RF03)
-  - Etapa aprovada. Revisar o diff antes de executar os testes de acesso descritos no [plano](../agents/plans.md#primeira-rota-protegida-rf02-e-rf03).
+  - Testes de acesso executados com H2 em memória. Casos descritos no [plano](../agents/plans.md#primeira-rota-protegida-rf02-e-rf03).
+- [ ] Restringir o cadastro do catálogo a administradores (RF03 e RF04)
+  - Postman atualizado. Teste de inicialização aprovado e duas execuções da coleção com 36 requisições e 40 verificações, sem falhas. Aguardando revisão do resultado.

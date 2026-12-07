@@ -1,13 +1,10 @@
 package javabook.usuarios;
 
 import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Base64;
-import java.util.HexFormat;
 import java.util.Locale;
 
 import org.springframework.http.HttpHeaders;
@@ -27,14 +24,15 @@ import org.springframework.web.server.ResponseStatusException;
 public class UsuarioController {
 
     private static final Duration VALIDADE_TOKEN = Duration.ofHours(24);
-    private static final String PREFIXO_BEARER = "Bearer ";
 
     private final UsuarioRepository usuarios;
+    private final AcessoUsuario acesso;
     private final BCryptPasswordEncoder senhas = new BCryptPasswordEncoder();
     private final SecureRandom aleatorio = new SecureRandom();
 
-    public UsuarioController(UsuarioRepository usuarios) {
+    public UsuarioController(UsuarioRepository usuarios, AcessoUsuario acesso) {
         this.usuarios = usuarios;
+        this.acesso = acesso;
     }
 
     @PostMapping
@@ -90,7 +88,7 @@ public class UsuarioController {
         Instant expiraEm = Instant.now().plus(VALIDADE_TOKEN);
 
         // O Postman recebe o token. O banco recebe o hash e o vencimento.
-        usuario.registrarToken(calcularHashDoToken(token), expiraEm);
+        usuario.registrarToken(acesso.calcularHashDoToken(token), expiraEm);
         usuarios.save(usuario);
 
         return new LoginResposta(token, expiraEm);
@@ -99,22 +97,7 @@ public class UsuarioController {
     @GetMapping("/me")
     public DadosUsuario consultarPerfil(
             @RequestHeader(name = HttpHeaders.AUTHORIZATION, required = false) String autorizacao) {
-        // O cabeçalho fica opcional para que a rota devolva 401 quando ele faltar.
-        if (autorizacao == null || !autorizacao.regionMatches(
-                true, 0, PREFIXO_BEARER, 0, PREFIXO_BEARER.length())) {
-            throw tokenInvalido();
-        }
-
-        String token = autorizacao.substring(PREFIXO_BEARER.length()).strip();
-        if (token.isEmpty()) {
-            throw tokenInvalido();
-        }
-
-        // A busca usa o mesmo hash do login e exige um vencimento futuro.
-        Usuario usuario = usuarios.findByTokenHashAndTokenExpiraEmAfter(
-                calcularHashDoToken(token), Instant.now()).orElseThrow(this::tokenInvalido);
-
-        return dadosDoUsuario(usuario);
+        return dadosDoUsuario(acesso.autenticar(autorizacao));
     }
 
     private DadosUsuario dadosDoUsuario(Usuario usuario) {
@@ -130,16 +113,6 @@ public class UsuarioController {
         return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
     }
 
-    private String calcularHashDoToken(String token) {
-        try {
-            MessageDigest sha256 = MessageDigest.getInstance("SHA-256");
-            byte[] hash = sha256.digest(token.getBytes(StandardCharsets.UTF_8));
-            return HexFormat.of().formatHex(hash);
-        } catch (NoSuchAlgorithmException erro) {
-            throw new IllegalStateException("SHA-256 indisponível no Java.", erro);
-        }
-    }
-
     private String normalizarEmail(String email) {
         return email == null ? "" : email.strip().toLowerCase(Locale.ROOT);
     }
@@ -153,10 +126,6 @@ public class UsuarioController {
 
     private ResponseStatusException credenciaisInvalidas() {
         return new ResponseStatusException(HttpStatus.UNAUTHORIZED, "E-mail ou senha inválidos.");
-    }
-
-    private ResponseStatusException tokenInvalido() {
-        return new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Token ausente, inválido ou vencido.");
     }
 
     public record DadosCadastro(String nome, String email, String senha) {

@@ -42,10 +42,20 @@ O acesso administrativo ao cadastro faz parte do RF04. A etapa de teste da persi
 
 ## Primeira rota protegida (RF02 e RF03)
 
-**Status:** etapa aprovada, aguardando revisão dos alunos antes dos testes.
+**Status:** testes executados com H2 em memória.
 
 **Objetivo:** consultar a própria conta com `GET /usuarios/me` e entender como o token identifica o usuário. Essa consulta inicia o trabalho de perfil e acesso.
 
 **Arquivos:** `UsuarioController.java`, `UsuarioRepository.java` e o [diagrama de classes](../docs/diagrams/classes.md).
 
 **Como verificar depois da revisão:** fazer login, copiar o token e enviar `Authorization: Bearer <token>` para obter `200 OK` com os dados da conta. Enviar a requisição sem token, com token incorreto ou vencido, ou com o token substituído por um novo login deve retornar `401 Unauthorized`.
+
+## Permissões do catálogo (RF03 e RF04)
+
+**Status:** teste de inicialização e duas execuções completas da coleção aprovados com H2 em memória.
+
+**Objetivo:** reutilizar a validação do token e exigir o papel `ADMIN` para cadastrar livros e exemplares.
+
+**Arquivos:** `AcessoUsuario.java`, `UsuarioController.java`, `LivroController.java`, `ExemplarController.java`, [diagrama de classes](../docs/diagrams/classes.md) e [guia de autenticação e permissões](../docs/guides/autenticacao-e-permissoes.md).
+
+**Como verificar depois da revisão:** conferir `401` sem token válido, `403` com token de leitor e `201` com token administrativo e dados válidos. Conferir que as consultas continuam públicas e atualizar a coleção Postman.

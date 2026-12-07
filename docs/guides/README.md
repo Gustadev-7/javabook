@@ -16,3 +16,4 @@ Adicione cada guia ao índice quando ele for escrito. O primeiro tema previsto �
 - [Pacote catálogo — livros](pacote-catalogo-livros.md) explica o caminho do cadastro e da busca, do Postman ao H2.
 - [Pacote catálogo — exemplares](pacote-catalogo-exemplares.md) explica como associar cópias físicas a um livro, contar o acervo e testar as rotas no Postman.
 - [Livro e Exemplar](livro-e-exemplar.md): por que a obra e a cópia física são classes e tabelas separadas.
+- [Autenticação e permissões](autenticacao-e-permissoes.md) explica a validação do token, a checagem do papel e a preparação da conta administrativa local.

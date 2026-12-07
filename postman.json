@@ -3,7 +3,8 @@
     "_postman_id": "b917fc0d-2333-41f6-858f-a623cbc46138",
     "name": "JavaBook",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "_exporter_id": "56055126"
+    "_exporter_id": "56055126",
+    "description": "Para rodar a coleção completa, configure emailAdmin e senhaAdmin no seu ambiente local do Postman com a conta ADMIN já preparada. Os tokens são guardados apenas durante a execução."
   },
   "item": [
     {
@@ -26,13 +27,76 @@
       "response": []
     },
     {
-      "name": "Add Livro (Dom Casmurro)",
+      "name": "Entrar como administrador",
       "request": {
         "method": "POST",
         "header": [],
+        "url": {
+          "raw": "http://localhost:8080/usuarios/login",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "usuarios",
+            "login"
+          ]
+        },
         "body": {
           "mode": "raw",
-          "raw": "{\r\n  \"titulo\": \"Dom Casmurro\",\r\n  \"autor\": \"Machado de Assis\",\r\n  \"editora\": \"Editora Exemplo\",\r\n  \"anoPublicacao\": 1899,\r\n  \"isbn\": \"9780000000019\",\r\n  \"sinopse\": \"Bentinho conta sua história com Capitu.\",\r\n  \"capaUrl\": \"https://example.com/dom-casmurro.jpg\",\r\n  \"categoria\": \"Romance\"\r\n}",
+          "raw": "{{dadosLoginAdmin}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.variables.set(\"dadosLoginAdmin\", JSON.stringify({",
+              "    email: pm.variables.get(\"emailAdmin\"),",
+              "    senha: pm.variables.get(\"senhaAdmin\")",
+              "}));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Login administrativo retorna 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "if (pm.response.code === 200) {",
+              "    pm.variables.set(\"tokenAdmin\", pm.response.json().token);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "Add Livro (Dom Casmurro)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"titulo\": \"Dom Casmurro\",\r\n  \"autor\": \"Machado de Assis\",\r\n  \"editora\": \"Editora Exemplo\",\r\n  \"anoPublicacao\": 1899,\r\n  \"isbn\": \"{{isbnLivroTeste}}\",\r\n  \"sinopse\": \"Bentinho conta sua história com Capitu.\",\r\n  \"capaUrl\": \"https://example.com/dom-casmurro.jpg\",\r\n  \"categoria\": \"Romance\"\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -54,10 +118,28 @@
       "response": [],
       "event": [
         {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Gera um ISBN-13 de teste para repetir a coleção no mesmo banco.",
+              "const identificador = pm.variables.replaceIn(\"{{$guid}}\").slice(0, 8);",
+              "const numero = String(parseInt(identificador, 16) % 1000000000).padStart(9, \"0\");",
+              "const base = \"978\" + numero;",
+              "const soma = [...base].reduce((total, digito, indice) => total + Number(digito) * (indice % 2 === 0 ? 1 : 3), 0);",
+              "pm.variables.set(\"isbnLivroTeste\", base + ((10 - soma % 10) % 10));"
+            ]
+          }
+        },
+        {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
+              "pm.test(\"Administrador cadastra livro com 201\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
               "if (pm.response.code === 201) {",
               "    const livro = pm.response.json();",
               "    pm.collectionVariables.set(\"livroId\", String(livro.id));",
@@ -147,7 +229,13 @@
           ],
           "request": {
             "method": "POST",
-            "header": [],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}",
+                "type": "text"
+              }
+            ],
             "url": {
               "raw": "http://localhost:8080/livros/{{livroId}}/exemplares",
               "protocol": "http",
@@ -239,7 +327,13 @@
           ],
           "request": {
             "method": "POST",
-            "header": [],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}",
+                "type": "text"
+              }
+            ],
             "url": {
               "raw": "http://localhost:8080/livros/{{livroId}}/exemplares",
               "protocol": "http",
@@ -283,7 +377,13 @@
           ],
           "request": {
             "method": "POST",
-            "header": [],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}",
+                "type": "text"
+              }
+            ],
             "url": {
               "raw": "http://localhost:8080/livros/0/exemplares",
               "protocol": "http",
@@ -545,6 +645,192 @@
             },
             "description": "Verifica que a rota exige o cabeçalho Authorization."
           },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Permissões do catálogo",
+      "description": "Usa o livro criado pelo administrador e o token de leitor obtido na pasta Usuários.",
+      "item": [
+        {
+          "name": "Cadastrar livro sem token",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/livros",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "livros"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Livro do teste de acesso\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"A rota retorna 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Cadastrar exemplar sem token",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/livros/{{livroId}}/exemplares",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "livros",
+                "{{livroId}}",
+                "exemplares"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"JB-{{$guid}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"A rota retorna 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Leitor tenta cadastrar livro",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenUsuario}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/livros",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "livros"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Livro do teste de acesso\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"A rota retorna 403\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Leitor tenta cadastrar exemplar",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenUsuario}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/livros/{{livroId}}/exemplares",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "livros",
+                "{{livroId}}",
+                "exemplares"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"JB-{{$guid}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"A rota retorna 403\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
           "response": []
         }
       ]
