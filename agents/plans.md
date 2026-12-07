@@ -2,7 +2,7 @@
 
 Registre aqui os planos que a dupla precisa consultar ao retomar o trabalho. Use a [lista de tarefas](../docs/tasks.md) para acompanhar o andamento geral.
 
-Para cada etapa, indique o status, o objetivo, os arquivos envolvidos, o que os alunos vão aprender e como vão verificar o resultado. Marque como aprovada só depois da confirmação de um aluno. A execução segue o [modo guiado](../AGENTS.md#guided-development).
+Para cada etapa, indique o status, o objetivo, os arquivos envolvidos, o que os alunos vão aprender e como vão verificar o resultado. Marque como aprovada só depois da confirmação de um aluno. Siga o [fluxo de implementação e revisão](../AGENTS.md#implementation-and-review-workflow). Os testes vêm depois da revisão dos alunos.
 
 Antes de propor o código, consulte o [requisito da etapa](../docs/requirements.md), as [decisões](../docs/decisions.md) e os [diagramas](../docs/diagrams/entity-relationship.md). Inclua um exemplo verificável e indique qualquer decisão em aberto que afete a etapa.
 
@@ -39,3 +39,13 @@ Antes de propor o código, consulte o [requisito da etapa](../docs/requirements.
 3. Buscar por título. Como exemplo para revisão, buscar por `Casmurro` encontra *Dom Casmurro* e um título inexistente retorna uma lista vazia.
 
 O acesso administrativo ao cadastro faz parte do RF04. A etapa de teste da persistência precisa ser integrada ao controle de permissões definido no RF03 antes de considerar o cadastro completo.
+
+## Primeira rota protegida (RF02 e RF03)
+
+**Status:** etapa aprovada, aguardando revisão dos alunos antes dos testes.
+
+**Objetivo:** consultar a própria conta com `GET /usuarios/me` e entender como o token identifica o usuário. Essa consulta inicia o trabalho de perfil e acesso.
+
+**Arquivos:** `UsuarioController.java`, `UsuarioRepository.java` e o [diagrama de classes](../docs/diagrams/classes.md).
+
+**Como verificar depois da revisão:** fazer login, copiar o token e enviar `Authorization: Bearer <token>` para obter `200 OK` com os dados da conta. Enviar a requisição sem token, com token incorreto ou vencido, ou com o token substituído por um novo login deve retornar `401 Unauthorized`.

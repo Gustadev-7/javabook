@@ -314,7 +314,7 @@
     },
     {
       "name": "Usuários",
-      "description": "Execute o cadastro primeiro. Ele gera um e-mail de teste novo e os dois logins reutilizam esse e-mail.",
+      "description": "Execute a pasta em ordem no Collection Runner. O cadastro gera um e-mail de teste e o login guarda o token só durante a execução.",
       "item": [
         {
           "name": "Cadastrar usuário",
@@ -389,7 +389,11 @@
                   "    const login = pm.response.json();",
                   "    pm.expect(login.token).to.be.a(\"string\").and.not.be.empty;",
                   "    pm.expect(Date.parse(login.expiraEm)).to.be.greaterThan(Date.now());",
-                  "});"
+                  "});",
+                  "",
+                  "if (pm.response.code === 200) {",
+                  "    pm.variables.set(\"tokenUsuario\", pm.response.json().token);",
+                  "}"
                 ]
               }
             }
@@ -460,6 +464,86 @@
                 "login"
               ]
             }
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar meu perfil",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Token válido retorna 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Perfil pertence à conta cadastrada e contém só seus dados básicos\", function () {",
+                  "    const perfil = pm.response.json();",
+                  "    pm.expect(perfil).to.have.all.keys(\"id\", \"nome\", \"email\", \"papel\");",
+                  "    pm.expect(perfil.email).to.equal(pm.collectionVariables.get(\"usuarioEmail\"));",
+                  "    pm.expect(perfil.papel).to.equal(\"LEITOR\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenUsuario}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/usuarios/me",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "usuarios",
+                "me"
+              ]
+            },
+            "description": "No Collection Runner, usa o token do login. Ao enviar esta requisição avulsa, cole o token retornado pelo login no cabeçalho Authorization."
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar perfil sem token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Acesso sem token retorna 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/usuarios/me",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "usuarios",
+                "me"
+              ]
+            },
+            "description": "Verifica que a rota exige o cabeçalho Authorization."
           },
           "response": []
         }

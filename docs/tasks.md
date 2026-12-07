@@ -7,3 +7,5 @@ Se a tarefa passar para o outro integrante, deixe uma nota breve abaixo dela com
 ## Lista de tarefas
 
 - [x] Modelar Livro e Exemplar (DER e diagrama de classes) — Gustavo
+- [ ] Consultar o próprio perfil com token (RF02 e RF03)
+  - Etapa aprovada. Revisar o diff antes de executar os testes de acesso descritos no [plano](../agents/plans.md#primeira-rota-protegida-rf02-e-rf03).

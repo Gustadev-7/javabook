@@ -10,10 +10,13 @@ import java.util.Base64;
 import java.util.HexFormat;
 import java.util.Locale;
 
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
@@ -24,6 +27,7 @@ import org.springframework.web.server.ResponseStatusException;
 public class UsuarioController {
 
     private static final Duration VALIDADE_TOKEN = Duration.ofHours(24);
+    private static final String PREFIXO_BEARER = "Bearer ";
 
     private final UsuarioRepository usuarios;
     private final BCryptPasswordEncoder senhas = new BCryptPasswordEncoder();
@@ -35,7 +39,7 @@ public class UsuarioController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public UsuarioCadastrado cadastrar(@RequestBody DadosCadastro dados) {
+    public DadosUsuario cadastrar(@RequestBody DadosCadastro dados) {
         String nome = dados.nome() == null ? "" : dados.nome().strip();
         String email = normalizarEmail(dados.email());
 
@@ -65,8 +69,7 @@ public class UsuarioController {
         String senhaHash = senhas.encode(dados.senha());
         Usuario usuario = usuarios.save(new Usuario(nome, email, senhaHash));
 
-        return new UsuarioCadastrado(
-                usuario.getId(), usuario.getNome(), usuario.getEmail(), usuario.getPapel());
+        return dadosDoUsuario(usuario);
     }
 
     @PostMapping("/login")
@@ -91,6 +94,32 @@ public class UsuarioController {
         usuarios.save(usuario);
 
         return new LoginResposta(token, expiraEm);
+    }
+
+    @GetMapping("/me")
+    public DadosUsuario consultarPerfil(
+            @RequestHeader(name = HttpHeaders.AUTHORIZATION, required = false) String autorizacao) {
+        // O cabeçalho fica opcional para que a rota devolva 401 quando ele faltar.
+        if (autorizacao == null || !autorizacao.regionMatches(
+                true, 0, PREFIXO_BEARER, 0, PREFIXO_BEARER.length())) {
+            throw tokenInvalido();
+        }
+
+        String token = autorizacao.substring(PREFIXO_BEARER.length()).strip();
+        if (token.isEmpty()) {
+            throw tokenInvalido();
+        }
+
+        // A busca usa o mesmo hash do login e exige um vencimento futuro.
+        Usuario usuario = usuarios.findByTokenHashAndTokenExpiraEmAfter(
+                calcularHashDoToken(token), Instant.now()).orElseThrow(this::tokenInvalido);
+
+        return dadosDoUsuario(usuario);
+    }
+
+    private DadosUsuario dadosDoUsuario(Usuario usuario) {
+        return new DadosUsuario(
+                usuario.getId(), usuario.getNome(), usuario.getEmail(), usuario.getPapel());
     }
 
     private String gerarToken() {
@@ -126,13 +155,17 @@ public class UsuarioController {
         return new ResponseStatusException(HttpStatus.UNAUTHORIZED, "E-mail ou senha inválidos.");
     }
 
+    private ResponseStatusException tokenInvalido() {
+        return new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Token ausente, inválido ou vencido.");
+    }
+
     public record DadosCadastro(String nome, String email, String senha) {
     }
 
     public record DadosLogin(String email, String senha) {
     }
 
-    public record UsuarioCadastrado(Long id, String nome, String email, PapelUsuario papel) {
+    public record DadosUsuario(Long id, String nome, String email, PapelUsuario papel) {
     }
 
     public record LoginResposta(String token, Instant expiraEm) {

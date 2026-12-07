@@ -30,6 +30,15 @@ classDiagram
         ~registrarToken(String tokenHash, Instant expiraEm) void
     }
 
+    class UsuarioController {
+        +consultarPerfil(String autorizacao) DadosUsuario
+    }
+
+    class UsuarioRepository {
+        <<interface>>
+        +findByTokenHashAndTokenExpiraEmAfter(String tokenHash, Instant agora) Optional~Usuario~
+    }
+
     class Emprestimo {
         -LocalDate dataRetirada
         -LocalDate dataPrevistaDevolucao
@@ -48,6 +57,8 @@ classDiagram
         +devolver()
     }
 
+    UsuarioController ..> UsuarioRepository : consulta token vigente
+    UsuarioRepository ..> Usuario : busca conta
     Livro "1" -- "0..*" Exemplar : possui
     Usuario "1" -- "0..*" Emprestimo : realiza
     Exemplar "1" -- "0..*" Emprestimo : tem historico
@@ -65,6 +76,8 @@ classDiagram
 | `Livro` | Guarda os dados do catálogo e conta suas cópias. Uma cópia é vinculada a um único livro no cadastro, com um código único. |
 | `Exemplar` | Representa uma cópia física. Sua situação muda conforme a circulação. Os estados são disponível, emprestado e reservado para retirada. |
 | `Usuario` | Representa a conta, o perfil e o papel. A própria conta guarda o hash do token ativo e o vencimento. Um novo login substitui esses valores. |
+| `UsuarioController` | Na consulta do perfil, lê o cabeçalho de autorização e devolve os dados básicos da conta identificada pelo token. |
+| `UsuarioRepository` | Busca a conta cujo hash do token corresponde ao recebido e cujo vencimento ainda está no futuro. |
 | `Emprestimo` | Registra quem retirou qual cópia e em que datas. Começa na retirada e termina na devolução. |
 | `Reserva` | Registra quem está esperando pelo livro. Passa a apontar para uma cópia específica quando ela é separada. |
 | `Circulacao` | Coordena as regras que envolvem vários objetos. Por exemplo, registra uma devolução e separa a cópia para o próximo leitor da fila na mesma operação. |

@@ -6,8 +6,9 @@
 
 1. Add the task to the [task list](../docs/tasks.md) and agree who will work on it.
 2. Ask the agent for a short plan. Review the proposed files, the concept you will learn, and how you will check the result. Keep plans that the other student may need in [plans.md](plans.md).
-3. Approve one step. By default, the agent shows the code and where it belongs in chat. Apply it in VS Code, run the check, and share the result. If you want the agent to edit the code directly, explicitly authorize that step.
-4. Review the result and read the agent's report and suggested English commit message. One of the students makes the commit after review. Mark the task complete once the result has been reviewed.
+3. Approve one step. The agent creates or edits the files covered by the plan and explains the key changes in chat.
+4. Review the diff in VS Code. Once a student confirms the review, the agent runs the planned tests and reports the results.
+5. Review the results and the suggested English commit message. One of the students makes the commit. Mark the task complete after student review.
 
 If the other contributor takes over, add a short note under the task with the approved step, any verification already done, and the next action. Record decisions that affect future work in the [decision log](../docs/decisions.md).
 
@@ -17,4 +18,4 @@ Once the team has added the first modeling task to the list, start fresh session
 
 > Vamos começar a tarefa de modelar Livro e Exemplar.
 
-Both agents should find the task and the relevant requirements, propose a small step in Portuguese, explain how to verify it, and wait for approval. After approval, the default is to guide the student through the work in chat.
+Both agents should find the task and the relevant requirements, propose a small step in Portuguese, explain how to verify it, and wait for approval. After approval, the agent applies the changes and pauses for review before running tests.

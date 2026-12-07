@@ -6,13 +6,12 @@ These instructions apply to Codex, Claude Code, and any other coding agent worki
 
 1. Read the [task list](docs/tasks.md) and consult the [requirements](docs/requirements.md) and [decisions](docs/decisions.md) relevant to the task.
 2. Present a short plan in Brazilian Portuguese. Explain the goal, the files involved, what the students will learn, and how they can verify the result. See the [implementation plans](agents/plans.md).
-3. Wait for a student to approve the proposed step. If the plan changes, explain the change and wait for approval again. Approval of a guided step allows the agent to show the code and instructions in chat.
+3. Wait for a student to approve the proposed step. If the plan changes, explain the change and wait for approval again. Approval authorizes the agent to create directories and create or edit the files covered by the plan.
 
-## Guided development
+## Implementation and review workflow
 
-- By default, show the code in chat, give the exact file path and where the code belongs, and explain what it does. The student applies it in VS Code and runs the check.
-- **Never write or modify project code unless a student explicitly authorizes the agent to edit the specific files or step.** Approval of a plan, a design choice, or a request to move faster does not authorize direct code edits. Other repository edits still require approval before editing.
-- Check the result together. Wait for the student's review before moving to the next step. Report checks you ran and results reported by the student accurately.
+- Apply the approved changes directly in the repository. In chat, link the changed files and explain the key code and how the request or operation flows through it.
+- Pause for student review after implementation. Run the planned tests as a separate step after a student confirms the review. Report the checks you ran and their results.
 
 ## Implementation and learning
 
@@ -27,6 +26,6 @@ These instructions apply to Codex, Claude Code, and any other coding agent worki
 
 - Finish each approved step with a report in Brazilian Portuguese. Explain what changed, how it works, what you verified, and anything that still needs review. Wait for review before moving to the next step. Mark a task complete only after human review.
 - **Never create or amend a Git commit in this repository.** Only the students make commits, after reviewing the changes.
-- Whenever a completed change needs a commit, include a suggested commit message **in English** in the final report.
+- After student review and verification, include a suggested commit message **in English** for changes ready to commit.
 
 See the [collaboration guide](agents/README.md) for a complete example of the workflow.
