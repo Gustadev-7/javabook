@@ -21,6 +21,7 @@ classDiagram
         +devolver() void
         +reservar() void
         +tituloDoLivro() String
+        +idDoLivro() Long
     }
 
     class Usuario {
@@ -122,6 +123,23 @@ classDiagram
         +consultar(String autorizacao) List~Aviso~
     }
 
+    class Relatorios {
+        +gerar(LocalDate inicio, LocalDate fim) RelatorioGerencial
+    }
+
+    class RelatorioController {
+        +consultar(String autorizacao, LocalDate inicio, LocalDate fim) RelatorioGerencial
+    }
+
+    class RelatorioGerencial {
+        +LocalDate inicio
+        +LocalDate fim
+        +List~LivroEmprestado~ livrosMaisEmprestados
+        +int usuariosAtivos
+        +Inadimplencia inadimplencia
+        +List~MovimentoMensal~ movimentacao
+    }
+
     UsuarioController ..> AcessoUsuario : autentica perfil
     LivroController ..> AcessoUsuario : exige administrador
     ExemplarController ..> AcessoUsuario : exige administrador
@@ -134,6 +152,10 @@ classDiagram
     Avisos ..> EmprestimoRepository : consulta emprestimos abertos
     Avisos ..> Reserva : consulta copias separadas
     Avisos ..> Aviso : prepara a lista
+    RelatorioController ..> AcessoUsuario : exige administrador
+    RelatorioController ..> Relatorios : gera resumo
+    Relatorios ..> EmprestimoRepository : consulta movimentacao e atrasos
+    Relatorios ..> RelatorioGerencial : monta a resposta
     AcessoUsuario ..> UsuarioRepository : consulta token vigente
     UsuarioRepository ..> Usuario : busca conta
     Livro "1" -- "0..*" Exemplar : possui
@@ -162,6 +184,7 @@ classDiagram
 | `ReservaController` | Identifica o leitor e registra a entrada na fila do livro indicado na rota. |
 | `Avisos` | Prepara periodicamente os avisos de cada conta a partir dos empréstimos e reservas. |
 | `AvisoController` | Identifica a conta pelo token e devolve os avisos preparados. |
+| `Relatorios` | Calcula ranking, leitores ativos, inadimplência e movimentação com base nas datas dos empréstimos. |
 | `Circulacao` | Coordena as regras que envolvem vários objetos. Por exemplo, registra uma devolução e separa a cópia para o próximo leitor da fila na mesma operação. |
 
 Quando a cópia está separada, só o leitor indicado pela reserva pode retirá-la. Uma renovação exige um empréstimo em andamento e um livro sem reservas pendentes. A fila segue a ordem dos pedidos, com o identificador da reserva como desempate.
@@ -178,7 +201,7 @@ Quando a cópia está separada, só o leitor indicado pela reserva pode retirá-
 
 - **Multa.** O empréstimo guarda o valor calculado na devolução. A multa é de R$ 1,00 por dia de atraso.
 - **Avisos.** O Spring agenda a geração de avisos em segundo plano. O Postman consulta o resultado como painel, usando o token do leitor.
-- **Relatórios.** As consultas ao catálogo e ao histórico podem produzir relatórios de movimentação, usuários ativos, inadimplência e livros mais emprestados.
+- **Relatórios.** O administrador consulta o ranking de livros, leitores ativos, empréstimos em atraso, multas registradas e movimentação mensal.
 
 As [questões em aberto](../requirements.md#questões-para-discutir) incluem prazos, envio e acervo digital. O [guia de Livro e Exemplar](../guides/livro-e-exemplar.md) detalha o primeiro recorte do catálogo.
 
@@ -201,12 +224,12 @@ A tabela segue os [conceitos de POO exigidos](../requirements.md#conceitos-de-po
 | Unidade | Conceito | Onde deve entrar |
 | --- | --- | --- |
 | 03 | `StringBuilder` e `StringBuffer` | Montagem dos relatórios (RF13) |
-| 04 | Vetores e matrizes | Relatórios (RF13), como contagens por mês ou por categoria |
+| 04 | Vetores e matrizes | `Relatorios` usa uma matriz por ano com uma linha por mês e duas colunas, retiradas e devoluções |
 | 07 e 09 | Herança, interfaces e polimorfismo | As exceções do catálogo já propõem herança. Interfaces e polimorfismo ainda precisam de um exemplo no código |
 | 08 | Fila (`Queue` com `LinkedList`) | A ordem das reservas vem do banco e pode ser representada em uma fila Java durante o processamento (RF08) |
 | 08 | Pilha | `Circulacao.listarHistorico()` usa `ArrayDeque` para colocar o empréstimo mais recente no topo |
 | 08 | Conjuntos | Impedir que o mesmo usuário reserve o mesmo livro duas vezes (RF08) |
-| 08 | `HashMap` | Relatórios (RF13), como a contagem de locações por livro |
+| 08 | `HashMap` | `Relatorios` agrupa o número de retiradas pelo ID do livro |
 | 11 | Threads | O agendador do Spring executa `Avisos.atualizar()` fora da thread que responde ao Postman (RF12) |
 
 Uma alternativa já cobriria herança no catálogo: tornar `Exemplar` abstrato, com `ExemplarFisico` e `ExemplarDigital`. Ela fica de fora por enquanto porque os exemplares digitais ainda são uma questão em aberto e o RF05 fala só de cópias físicas.

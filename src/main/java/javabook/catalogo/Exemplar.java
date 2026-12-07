@@ -100,4 +100,8 @@ public class Exemplar {
     public String tituloDoLivro() {
         return livro.getTitulo();
     }
+
+    public Long idDoLivro() {
+        return livro.getId();
+    }
 }

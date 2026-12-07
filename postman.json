@@ -2878,6 +2878,233 @@
           "response": []
         }
       ]
+    },
+    {
+      "name": "Relatórios",
+      "description": "O login administrativo disponibiliza o token durante a execução. Sem datas, a consulta usa o mês atual. Envie inicio e fim no formato AAAA-MM-DD para consultar outro período.",
+      "item": [
+        {
+          "name": "Tentar consultar relatórios sem token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/relatorios",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "relatorios"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta HTTP 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Leitor tenta consultar relatório gerencial",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "type": "text",
+                "value": "Bearer {{tokenUsuario}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/relatorios",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "relatorios"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta HTTP 403\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Consultar relatório do mês atual",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "type": "text",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/relatorios",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "relatorios"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"A resposta reúne os quatro relatórios\", function () {",
+                  "    const relatorio = pm.response.json();",
+                  "    pm.expect(relatorio.inicio).to.match(/^[0-9]{4}-[0-9]{2}-01$/);",
+                  "    pm.expect(relatorio.fim.slice(0, 7)).to.equal(relatorio.inicio.slice(0, 7));",
+                  "    pm.expect(relatorio.livrosMaisEmprestados).to.be.an(\"array\");",
+                  "    pm.expect(relatorio.usuariosAtivos).to.be.a(\"number\");",
+                  "    pm.expect(relatorio.inadimplencia.emprestimosEmAtraso).to.be.an(\"array\");",
+                  "    pm.expect(relatorio.inadimplencia.totalMultasRegistradas).to.be.a(\"number\");",
+                  "    pm.expect(relatorio.movimentacao).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Consultar relatório em período sem movimentação",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "type": "text",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/relatorios?inicio=1901-01-01&fim=1901-01-31",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "relatorios"
+              ],
+              "query": [
+                {
+                  "key": "inicio",
+                  "value": "1901-01-01"
+                },
+                {
+                  "key": "fim",
+                  "value": "1901-01-31"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Período sem movimentação tem contagens vazias\", function () {",
+                  "    const relatorio = pm.response.json();",
+                  "    pm.expect(relatorio.livrosMaisEmprestados).to.have.lengthOf(0);",
+                  "    pm.expect(relatorio.usuariosAtivos).to.equal(0);",
+                  "    pm.expect(relatorio.inadimplencia.totalMultasRegistradas).to.equal(0);",
+                  "    pm.expect(relatorio.movimentacao).to.have.lengthOf(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Tentar consultar com datas invertidas",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "type": "text",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/relatorios?inicio=2024-02-29&fim=2024-02-01",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "relatorios"
+              ],
+              "query": [
+                {
+                  "key": "inicio",
+                  "value": "2024-02-29"
+                },
+                {
+                  "key": "fim",
+                  "value": "2024-02-01"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Resposta HTTP 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
     }
   ],
   "variable": [

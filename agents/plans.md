@@ -119,3 +119,13 @@ O acesso administrativo ao cadastro faz parte do RF04. A etapa de teste da persi
 **Arquivos:** pacote `javabook.avisos`, `JavaBookApplication.java`, repositórios de empréstimo e reserva, `Reserva.java` e diagramas.
 
 **Como verificar depois da revisão:** criar empréstimos com vencimentos diferentes e separar uma reserva, aguardar a atualização agendada e conferir os quatro tipos no Postman. Conferir que outro leitor vê apenas os próprios avisos.
+
+## Relatórios gerenciais (RF13)
+
+**Status:** teste de inicialização, duas execuções completas da coleção e conferência dos quatro relatórios com dados conhecidos aprovados em H2 em memória.
+
+**Objetivo:** consultar em `GET /relatorios` o ranking de livros, o número de leitores ativos, os empréstimos em atraso e multas registradas e a movimentação mensal. A rota é administrativa, com período padrão do mês atual.
+
+**Arquivos:** pacote `javabook.relatorios`, `EmprestimoRepository.java`, `Exemplar.java` e diagramas.
+
+**Como verificar depois da revisão:** conferir as contagens com empréstimos conhecidos, incluindo retirada e devolução em meses diferentes. Testar também um período vazio, datas inválidas e a recusa a contas sem permissão.

@@ -111,6 +111,6 @@ Cada coluna marcada com `PK` identifica o registro na própria tabela. Uma `FK` 
 
 - **Multa.** Na devolução, o sistema grava em `valor_multa` R$ 1,00 por dia corrido após o vencimento. Na data prevista ou antes dela, grava R$ 0,00. O empréstimo é gratuito. A forma de registrar pagamento ainda precisa de decisão.
 - **Avisos.** Uma tarefa agendada usa os empréstimos em andamento para gerar confirmações, avisos de vencimento próximo e avisos de atraso. Uma reserva com cópia separada gera o aviso de retirada. A lista dos avisos atuais fica em memória e é renovada a partir dessas tabelas.
-- **Relatórios.** Consultas sobre os registros existentes podem mostrar livros mais emprestados, leitores com movimentação no período, atrasos e multas, além das retiradas e devoluções do acervo. A definição de usuário ativo e o tratamento de multas já pagas ainda precisam ser confirmados.
+- **Relatórios.** A API consulta os empréstimos existentes. As retiradas contam para o ranking de livros e para o número de leitores ativos. Retiradas e devoluções entram na movimentação pelas próprias datas. A lista de atrasos considera os empréstimos abertos na data da consulta, enquanto as multas registradas são somadas pela data da devolução.
 
 Consulte as [questões em aberto](../requirements.md#questões-para-discutir) antes de concluir as regras de acervo digital, retirada, envio e prazos.

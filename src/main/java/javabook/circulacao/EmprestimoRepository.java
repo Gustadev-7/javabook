@@ -1,5 +1,6 @@
 package javabook.circulacao;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -21,4 +22,20 @@ public interface EmprestimoRepository extends JpaRepository<Emprestimo, Long> {
 
     @EntityGraph(attributePaths = {"usuario", "exemplar", "exemplar.livro"})
     List<Emprestimo> findByDataDevolucaoIsNullOrderByIdAsc();
+
+    @EntityGraph(attributePaths = {"usuario", "exemplar", "exemplar.livro"})
+    @Query("""
+            select e from Emprestimo e
+            where e.dataRetirada between :inicio and :fim
+               or e.dataDevolucao between :inicio and :fim
+            """)
+    List<Emprestimo> buscarMovimentacao(@Param("inicio") LocalDate inicio, @Param("fim") LocalDate fim);
+
+    @EntityGraph(attributePaths = {"usuario", "exemplar", "exemplar.livro"})
+    @Query("""
+            select e from Emprestimo e
+            where e.dataDevolucao is null and e.dataPrevistaDevolucao < :hoje
+            order by e.dataPrevistaDevolucao, e.id
+            """)
+    List<Emprestimo> buscarEmAtraso(@Param("hoje") LocalDate hoje);
 }

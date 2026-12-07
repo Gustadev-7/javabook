@@ -23,3 +23,5 @@ Se a tarefa passar para o outro integrante, deixe uma nota breve abaixo dela com
   - Postman atualizado. Teste de inicialização, duas execuções da coleção e bloqueio de renovação com cópia separada passaram no H2 em memória. Aguardando revisão do resultado.
 - [ ] Gerar avisos em segundo plano e listar os avisos do leitor (RF12)
   - Postman atualizado. Teste de inicialização, duas execuções da coleção e verificação dos quatro tipos de aviso no agendador passaram no H2 em memória. Aguardando revisão do resultado.
+- [ ] Consultar os quatro relatórios gerenciais (RF13)
+  - Postman atualizado. Teste de inicialização, duas execuções da coleção e conferência dos resultados com dados conhecidos passaram no H2 em memória. Aguardando revisão do resultado.
