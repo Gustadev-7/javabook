@@ -1,6 +1,7 @@
 package javabook.circulacao;
 
 import java.time.LocalDate;
+import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -11,6 +12,9 @@ import javabook.catalogo.Exemplar;
 import javabook.catalogo.ExemplarIndisponivelException;
 import javabook.catalogo.ExemplarNaoEmprestadoException;
 import javabook.catalogo.ExemplarRepository;
+import javabook.catalogo.Livro;
+import javabook.catalogo.LivroRepository;
+import javabook.catalogo.SituacaoExemplar;
 import javabook.usuarios.PapelUsuario;
 import javabook.usuarios.Usuario;
 import javabook.usuarios.UsuarioRepository;
@@ -19,16 +23,40 @@ import javabook.usuarios.UsuarioRepository;
 public class Circulacao {
 
     private static final int PRAZO_EMPRESTIMO_DIAS = 7;
+    private static final List<SituacaoReserva> RESERVAS_PENDENTES =
+            List.of(SituacaoReserva.AGUARDANDO, SituacaoReserva.AGUARDANDO_RETIRADA);
 
+    private final LivroRepository livros;
     private final UsuarioRepository usuarios;
     private final ExemplarRepository exemplares;
     private final EmprestimoRepository emprestimos;
+    private final ReservaRepository reservas;
 
-    public Circulacao(UsuarioRepository usuarios, ExemplarRepository exemplares,
-            EmprestimoRepository emprestimos) {
+    public Circulacao(LivroRepository livros, UsuarioRepository usuarios,
+            ExemplarRepository exemplares, EmprestimoRepository emprestimos, ReservaRepository reservas) {
+        this.livros = livros;
         this.usuarios = usuarios;
         this.exemplares = exemplares;
         this.emprestimos = emprestimos;
+        this.reservas = reservas;
+    }
+
+    @Transactional
+    public Reserva entrarNaFila(Long livroId, Usuario leitor) {
+        if (leitor.getPapel() != PapelUsuario.LEITOR) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Apenas leitores entram na fila.");
+        }
+
+        Livro livro = bloquearLivro(livroId);
+        if (livro.contarExemplares() == 0 || livro.contarExemplaresDisponiveis() > 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT, "A fila exige um livro com exemplares e nenhuma cópia disponível.");
+        }
+        if (reservas.existsByUsuarioIdAndLivroIdAndSituacaoIn(leitor.getId(), livroId, RESERVAS_PENDENTES)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Já existe uma reserva pendente para este livro.");
+        }
+
+        return reservas.save(new Reserva(leitor, livro));
     }
 
     @Transactional
@@ -45,10 +73,15 @@ public class Circulacao {
                     HttpStatus.BAD_REQUEST, "O empréstimo deve ser registrado para uma conta de leitor.");
         }
 
-        Exemplar exemplar = exemplares.findByCodigo(codigoExemplar.strip()).orElseThrow(() ->
+        String codigo = codigoExemplar.strip();
+        Long livroId = exemplares.buscarLivroIdPorCodigo(codigo).orElseThrow(() ->
+                new ResponseStatusException(HttpStatus.NOT_FOUND, "Exemplar não encontrado."));
+        bloquearLivro(livroId);
+
+        Exemplar exemplar = exemplares.findByCodigo(codigo).orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.NOT_FOUND, "Exemplar não encontrado."));
         try {
-            exemplar.emprestar();
+            emprestarCopia(exemplar, leitor);
         } catch (ExemplarIndisponivelException erro) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, erro.getMessage(), erro);
         }
@@ -61,21 +94,50 @@ public class Circulacao {
 
     @Transactional
     public Emprestimo registrarDevolucao(Long emprestimoId) {
-        Emprestimo emprestimo = emprestimos.findParaDevolucaoById(emprestimoId).orElseThrow(() ->
+        Long livroId = emprestimos.buscarLivroId(emprestimoId).orElseThrow(() ->
+                new ResponseStatusException(HttpStatus.NOT_FOUND, "Empréstimo não encontrado."));
+        bloquearLivro(livroId);
+
+        Emprestimo emprestimo = emprestimos.findById(emprestimoId).orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.NOT_FOUND, "Empréstimo não encontrado."));
 
         if (emprestimo.getDataDevolucao() != null) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "O empréstimo já foi devolvido.");
         }
 
+        Exemplar exemplar = emprestimo.getExemplar();
         try {
-            emprestimo.getExemplar().devolver();
+            exemplar.devolver();
         } catch (ExemplarNaoEmprestadoException erro) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, erro.getMessage(), erro);
         }
 
-        // O JPA grava a disponibilidade da cópia e os dados da devolução juntos.
+        // Se alguém estiver esperando, a cópia sai da devolução já separada para essa pessoa.
+        reservas.findFirstByLivroIdAndSituacaoOrderByFeitaEmAscIdAsc(livroId, SituacaoReserva.AGUARDANDO)
+                .ifPresent(reserva -> reserva.separarExemplar(exemplar));
+
         emprestimo.registrarDevolucao(LocalDate.now());
         return emprestimo;
+    }
+
+    private void emprestarCopia(Exemplar exemplar, Usuario leitor) {
+        if (exemplar.getSituacao() != SituacaoExemplar.RESERVADO) {
+            exemplar.emprestar();
+            return;
+        }
+
+        Reserva reserva = reservas.findByExemplarIdAndSituacao(
+                        exemplar.getId(), SituacaoReserva.AGUARDANDO_RETIRADA)
+                .orElseThrow(ExemplarIndisponivelException::new);
+        if (!reserva.getUsuario().getId().equals(leitor.getId())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "A cópia foi reservada para outro leitor.");
+        }
+        exemplar.emprestarReservado();
+        reserva.atender();
+    }
+
+    private Livro bloquearLivro(Long livroId) {
+        return livros.findParaCirculacaoById(livroId).orElseThrow(() ->
+                new ResponseStatusException(HttpStatus.NOT_FOUND, "Livro não encontrado."));
     }
 }

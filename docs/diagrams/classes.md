@@ -17,7 +17,9 @@ classDiagram
         -String codigo
         -SituacaoExemplar situacao
         +emprestar() void
+        +emprestarReservado() void
         +devolver() void
+        +reservar() void
     }
 
     class Usuario {
@@ -68,17 +70,22 @@ classDiagram
 
     class EmprestimoRepository {
         <<interface>>
-        +findParaDevolucaoById(Long id) Optional~Emprestimo~
+        +buscarLivroId(Long id) Optional~Long~
     }
 
     class Reserva {
+        -Usuario usuario
+        -Livro livro
+        -Exemplar exemplar
         -LocalDateTime feitaEm
         -SituacaoReserva situacao
+        ~separarExemplar(Exemplar exemplar) void
+        ~atender() void
     }
 
     class Circulacao {
         +registrarRetirada(Long usuarioId, String codigoExemplar) Emprestimo
-        +solicitarRetirada()
+        +entrarNaFila(Long livroId, Usuario leitor) Reserva
         +renovar()
         +registrarDevolucao(Long emprestimoId) Emprestimo
     }
@@ -88,12 +95,17 @@ classDiagram
         +registrarDevolucao(String autorizacao, Long emprestimoId) DevolucaoRegistrada
     }
 
+    class ReservaController {
+        +reservar(String autorizacao, Long livroId) ReservaRegistrada
+    }
+
     UsuarioController ..> AcessoUsuario : autentica perfil
     LivroController ..> AcessoUsuario : exige administrador
     ExemplarController ..> AcessoUsuario : exige administrador
     EmprestimoController ..> AcessoUsuario : exige operador ou administrador
     EmprestimoController ..> Circulacao : registra retirada e devolucao
-    Circulacao ..> EmprestimoRepository : busca emprestimo para devolucao
+    Circulacao ..> EmprestimoRepository : busca emprestimo
+    ReservaController ..> Circulacao : insere na fila
     AcessoUsuario ..> UsuarioRepository : consulta token vigente
     UsuarioRepository ..> Usuario : busca conta
     Livro "1" -- "0..*" Exemplar : possui
@@ -119,6 +131,7 @@ classDiagram
 | `Emprestimo` | Registra quem retirou qual cópia e em que datas. Começa na retirada e termina na devolução. |
 | `EmprestimoController` | Recebe pedidos de retirada e devolução e exige uma conta de operador ou administrador. |
 | `Reserva` | Registra quem está esperando pelo livro. Passa a apontar para uma cópia específica quando ela é separada. |
+| `ReservaController` | Identifica o leitor e registra a entrada na fila do livro indicado na rota. |
 | `Circulacao` | Coordena as regras que envolvem vários objetos. Por exemplo, registra uma devolução e separa a cópia para o próximo leitor da fila na mesma operação. |
 
 Quando a cópia está separada, só o leitor indicado pela reserva pode retirá-la. Uma renovação exige um empréstimo em andamento e um livro sem reservas pendentes. A fila segue a ordem dos pedidos, com o identificador da reserva como desempate.

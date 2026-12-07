@@ -41,7 +41,8 @@ public class ExemplarController {
         acesso.exigirAdministrador(autorizacao);
 
         // O ID vem da URL. O código da nova cópia vem do JSON.
-        Livro livro = buscarLivro(livroId);
+        Livro livro = livros.findParaCirculacaoById(livroId).orElseThrow(() ->
+                new ResponseStatusException(HttpStatus.NOT_FOUND, "Livro não encontrado."));
 
         if (dados.codigo() == null || dados.codigo().isBlank()) {
             throw new ResponseStatusException(

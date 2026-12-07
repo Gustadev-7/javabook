@@ -64,6 +64,20 @@ public class Exemplar {
         situacao = SituacaoExemplar.EMPRESTADO;
     }
 
+    public void reservar() {
+        if (!estaDisponivel()) {
+            throw new ExemplarIndisponivelException();
+        }
+        situacao = SituacaoExemplar.RESERVADO;
+    }
+
+    public void emprestarReservado() {
+        if (situacao != SituacaoExemplar.RESERVADO) {
+            throw new ExemplarIndisponivelException();
+        }
+        situacao = SituacaoExemplar.EMPRESTADO;
+    }
+
     public void devolver() {
         if (situacao != SituacaoExemplar.EMPRESTADO) {
             throw new ExemplarNaoEmprestadoException();

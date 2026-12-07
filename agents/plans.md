@@ -89,3 +89,13 @@ O acesso administrativo ao cadastro faz parte do RF04. A etapa de teste da persi
 **Arquivos:** `Emprestimo.java`, `EmprestimoController.java`, `EmprestimoRepository.java`, `Circulacao.java`, `Exemplar.java` e os diagramas de [classes](../docs/diagrams/classes.md) e [entidade-relacionamento](../docs/diagrams/entity-relationship.md).
 
 **Como verificar depois da revisão:** devolver no prazo e conferir multa zero e exemplar disponível. Em um H2 isolado, ajustar a data prevista de um empréstimo de teste para simular atraso e conferir o valor gravado. Repetir a devolução para verificar `409` e testar os papéis de acesso.
+
+## Fila de reservas (RF08 e RF10)
+
+**Status:** teste de inicialização, duas execuções completas da coleção e teste de reserva simultânea aprovados com H2 em memória.
+
+**Objetivo:** entrar na fila por `POST /livros/{livroId}/reservas`, separar a cópia devolvida para o primeiro leitor em espera e concluir a reserva na retirada.
+
+**Arquivos:** `Reserva.java`, `SituacaoReserva.java`, `ReservaRepository.java`, `ReservaController.java`, `Circulacao.java`, repositórios de livro, empréstimo e exemplar, `Exemplar.java`, `ExemplarController.java` e diagramas.
+
+**Como verificar depois da revisão:** colocar dois leitores na fila pela mesma cópia, recusar uma reserva duplicada, devolver e confirmar que só o primeiro pode retirar. Devolver novamente e conferir que a cópia foi separada para o segundo leitor.
