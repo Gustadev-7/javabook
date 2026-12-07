@@ -39,6 +39,7 @@ classDiagram
     class AcessoUsuario {
         +autenticar(String autorizacao) Usuario
         +exigirAdministrador(String autorizacao) void
+        +exigirEquipe(String autorizacao) void
         ~calcularHashDoToken(String token) String
     }
 
@@ -56,6 +57,8 @@ classDiagram
     }
 
     class Emprestimo {
+        -Usuario usuario
+        -Exemplar exemplar
         -LocalDate dataRetirada
         -LocalDate dataPrevistaDevolucao
         -LocalDate dataDevolucao
@@ -67,15 +70,21 @@ classDiagram
     }
 
     class Circulacao {
+        +registrarRetirada(Long usuarioId, String codigoExemplar) Emprestimo
         +solicitarRetirada()
-        +registrarRetirada()
         +renovar()
         +devolver()
+    }
+
+    class EmprestimoController {
+        +registrarRetirada(String autorizacao, DadosRetirada dados) RetiradaRegistrada
     }
 
     UsuarioController ..> AcessoUsuario : autentica perfil
     LivroController ..> AcessoUsuario : exige administrador
     ExemplarController ..> AcessoUsuario : exige administrador
+    EmprestimoController ..> AcessoUsuario : exige operador ou administrador
+    EmprestimoController ..> Circulacao : registra retirada
     AcessoUsuario ..> UsuarioRepository : consulta token vigente
     UsuarioRepository ..> Usuario : busca conta
     Livro "1" -- "0..*" Exemplar : possui
@@ -96,9 +105,10 @@ classDiagram
 | `Exemplar` | Representa uma cópia física. Sua situação muda conforme a circulação. Os estados são disponível, emprestado e reservado para retirada. |
 | `Usuario` | Representa a conta, o perfil e o papel. A própria conta guarda o hash do token ativo e o vencimento. Um novo login substitui esses valores. |
 | `UsuarioController` | Usa o token para identificar a conta que pode consultar ou alterar seu próprio nome e e-mail. |
-| `AcessoUsuario` | Identifica a conta pelo token e confere o papel administrativo quando a operação exige. |
+| `AcessoUsuario` | Identifica a conta pelo token e confere o papel exigido por cada operação. |
 | `UsuarioRepository` | Busca a conta cujo hash do token corresponde ao recebido e cujo vencimento ainda está no futuro. |
 | `Emprestimo` | Registra quem retirou qual cópia e em que datas. Começa na retirada e termina na devolução. |
+| `EmprestimoController` | Recebe o pedido de retirada e exige uma conta de operador ou administrador. |
 | `Reserva` | Registra quem está esperando pelo livro. Passa a apontar para uma cópia específica quando ela é separada. |
 | `Circulacao` | Coordena as regras que envolvem vários objetos. Por exemplo, registra uma devolução e separa a cópia para o próximo leitor da fila na mesma operação. |
 

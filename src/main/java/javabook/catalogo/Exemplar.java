@@ -57,6 +57,13 @@ public class Exemplar {
         return situacao == SituacaoExemplar.DISPONIVEL;
     }
 
+    public void emprestar() {
+        if (!estaDisponivel()) {
+            throw new ExemplarIndisponivelException();
+        }
+        situacao = SituacaoExemplar.EMPRESTADO;
+    }
+
     public Long getId() {
         return id;
     }

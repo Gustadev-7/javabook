@@ -19,6 +19,7 @@ Registre aqui as decisões que afetam mais de uma tarefa. Para cada decisão, an
 - **Modelo inicial.** Partir de cinco tabelas: `usuario`, `livro`, `exemplar`, `emprestimo` e `reserva`. O catálogo começa pelas cópias físicas. O empréstimo registra uma cópia específica e a reserva entra na fila do livro. Veja o [DER](diagrams/entity-relationship.md) e o [diagrama de classes](diagrams/classes.md).
 - **Autenticação (RF01).** Guardar o hash da senha com BCrypt. Após o login, gerar um token aleatório e devolver seu valor ao cliente. A própria tabela `usuario` guarda apenas o hash do token e seu vencimento. A validade inicial é de 24 horas. Cada novo login substitui o token da conta. Nas rotas protegidas, o cliente enviará `Authorization: Bearer <token>`.
 - **Permissões do catálogo (RF03 e RF04).** Exigir o papel `ADMIN` no cadastro de livros e exemplares e manter as consultas públicas. O cadastro público cria leitores. Para preparar a demonstração, a dupla promove uma conta específica no H2 local. O [guia de autenticação e permissões](guides/autenticacao-e-permissoes.md) descreve o procedimento.
+- **Retirada presencial (RF07).** Operadores e administradores registram a retirada para um leitor e uma cópia disponível. O prazo inicial é de sete dias corridos a partir da retirada. O empréstimo e a mudança de situação do exemplar são gravados na mesma transação.
 
 ## Organização dos pacotes
 
@@ -28,9 +29,9 @@ Registre aqui as decisões que afetam mais de uma tarefa. Para cada decisão, an
 
 ## Decisões em aberto
 
-- **Acesso na circulação (RF03).** Definir quais operações de empréstimo e devolução exigirão o papel `OPERADOR`.
+- **Acesso na circulação (RF03).** Definir as permissões da devolução e das demais operações de circulação.
 - **Acervo e retirada (RF04 e RF07).** Confirmar se a entrega final cobre só exemplares físicos e retirada presencial e se o professor espera um pedido online além do registro no balcão. Acervo digital e envio dependem dessa revisão.
-- **Prazos (RF08 a RF10).** Definir os prazos de empréstimo, renovação e retirada de uma cópia separada.
+- **Prazos (RF08 a RF10).** Definir os prazos de renovação e retirada de uma cópia separada.
 - **Financeiro (RF11).** A proposta é empréstimo gratuito com multa por atraso. Definir o valor diário e se o sistema registrará quitação.
 - **Avisos (RF12).** Confirmar se gerar os avisos quando o leitor consulta a API no Postman atende ao requisito de notificações automáticas.
 - **Relatórios (RF13).** Definir o que conta como usuário ativo, inadimplência e movimentação do acervo.

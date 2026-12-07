@@ -69,3 +69,13 @@ O acesso administrativo ao cadastro faz parte do RF04. A etapa de teste da persi
 **Arquivos:** `UsuarioController.java`, `Usuario.java` e o [diagrama de classes](../docs/diagrams/classes.md).
 
 **Como verificar depois da revisão:** conferir a atualização com `GET /usuarios/me`, repetir o `PUT` com o mesmo e-mail e testar dados inválidos, e-mail de outra conta e token ausente. Verificar também que a conta entra com o novo e-mail.
+
+## Retirada presencial (RF07)
+
+**Status:** teste de inicialização, duas execuções da coleção e teste de retirada simultânea aprovados com H2 em memória.
+
+**Objetivo:** registrar em `POST /emprestimos` a retirada de uma cópia física por um leitor, com prazo de sete dias corridos. A operação é restrita a operadores e administradores.
+
+**Arquivos:** pacote `javabook.circulacao`, classes `Exemplar`, `ExemplarRepository` e `AcessoUsuario`, além dos diagramas de [classes](../docs/diagrams/classes.md) e [entidade-relacionamento](../docs/diagrams/entity-relationship.md).
+
+**Como verificar depois da revisão:** realizar a retirada e consultar o exemplar para ver a situação `EMPRESTADO`. Repetir a retirada da mesma cópia para verificar `409`. Conferir `403` ao tentar registrar a retirada com um token de leitor.

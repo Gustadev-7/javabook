@@ -13,3 +13,5 @@ Se a tarefa passar para o outro integrante, deixe uma nota breve abaixo dela com
   - Postman atualizado. Teste de inicialização aprovado e duas execuções da coleção com 36 requisições e 40 verificações, sem falhas. Aguardando revisão do resultado.
 - [ ] Atualizar nome e e-mail do próprio perfil (RF02)
   - Postman atualizado. Teste de inicialização e duas execuções da coleção aprovados com H2 em memória. Aguardando revisão do resultado.
+- [ ] Registrar a retirada presencial de um exemplar (RF07)
+  - Postman atualizado. Teste de inicialização, duas execuções da coleção e teste de retirada simultânea aprovados com H2 em memória. Aguardando revisão do resultado.

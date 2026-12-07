@@ -45,6 +45,14 @@ public class AcessoUsuario {
         }
     }
 
+    public void exigirEquipe(String autorizacao) {
+        PapelUsuario papel = autenticar(autorizacao).getPapel();
+        if (papel != PapelUsuario.OPERADOR && papel != PapelUsuario.ADMIN) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN, "Esta operação exige o papel OPERADOR ou ADMIN.");
+        }
+    }
+
     String calcularHashDoToken(String token) {
         try {
             MessageDigest sha256 = MessageDigest.getInstance("SHA-256");
