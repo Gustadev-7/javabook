@@ -14,6 +14,7 @@ Adicione cada guia ao índice quando ele for escrito. O primeiro tema previsto �
 ## Índice
 
 - [Visão geral do sistema](visao-geral-do-sistema.md) explica o JavaBook de ponta a ponta: camadas, caminho de uma requisição, cada parte do sistema, rotas, conceitos de POO e perguntas prováveis da apresentação.
+- [Plano de estudos do código](plano-de-estudos.md) é um roteiro em seis etapas para estudar o código, com perguntas de nível fácil, médio e difícil e respostas que apontam para as linhas do código.
 
 - [Pacote catálogo — livros](pacote-catalogo-livros.md) explica o caminho do cadastro e da busca, do Postman ao H2.
 - [Pacote catálogo — exemplares](pacote-catalogo-exemplares.md) explica como associar cópias físicas a um livro, contar o acervo e testar as rotas no Postman.
