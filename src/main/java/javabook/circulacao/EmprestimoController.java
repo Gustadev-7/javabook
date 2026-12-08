@@ -17,6 +17,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import javabook.usuarios.AcessoUsuario;
 
+// Controller dos empréstimos: retirada (RF07), devolução (RF10), renovação (RF09)
+// e histórico (RF02). Ele só confere o acesso e monta as respostas;
+// as regras de negócio ficam no serviço Circulacao.
 @RestController
 @RequestMapping("/emprestimos")
 public class EmprestimoController {
@@ -29,6 +32,8 @@ public class EmprestimoController {
         this.circulacao = circulacao;
     }
 
+    // POST /emprestimos — a equipe registra que um leitor retirou uma cópia no balcão.
+    // Só OPERADOR ou ADMIN. Corpo: { "usuarioId": 2, "codigoExemplar": "JB-0001" }.
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public RetiradaRegistrada registrarRetirada(
@@ -37,6 +42,7 @@ public class EmprestimoController {
         acesso.exigirEquipe(autorizacao);
         Emprestimo emprestimo = circulacao.registrarRetirada(dados.usuarioId(), dados.codigoExemplar());
 
+        // Monta a resposta só com o necessário, em vez de devolver a entidade inteira.
         return new RetiradaRegistrada(
                 emprestimo.getId(),
                 emprestimo.getUsuario().getId(),
@@ -45,6 +51,8 @@ public class EmprestimoController {
                 emprestimo.getDataPrevistaDevolucao());
     }
 
+    // POST /emprestimos/{id}/devolucao — a equipe registra a devolução. Só OPERADOR ou ADMIN.
+    // A resposta mostra a data e o valor da multa (zero se foi no prazo).
     @PostMapping("/{id}/devolucao")
     public DevolucaoRegistrada registrarDevolucao(
             @RequestHeader(name = HttpHeaders.AUTHORIZATION, required = false) String autorizacao,
@@ -56,6 +64,9 @@ public class EmprestimoController {
                 emprestimo.getId(), emprestimo.getDataDevolucao(), emprestimo.getValorMulta());
     }
 
+    // POST /emprestimos/{id}/renovacao — o próprio leitor adia o vencimento em 7 dias.
+    // Qualquer usuário logado pode chamar, mas a Circulacao só encontra o empréstimo
+    // se ele for dessa pessoa.
     @PostMapping("/{id}/renovacao")
     public ResumoEmprestimo renovar(
             @RequestHeader(name = HttpHeaders.AUTHORIZATION, required = false) String autorizacao,
@@ -64,15 +75,19 @@ public class EmprestimoController {
         return resumir(circulacao.renovar(emprestimoId, usuarioId));
     }
 
+    // GET /emprestimos/me — histórico do próprio leitor, do mais recente ao mais antigo.
     @GetMapping("/me")
     public List<ResumoEmprestimo> consultarHistorico(
             @RequestHeader(name = HttpHeaders.AUTHORIZATION, required = false) String autorizacao) {
         Long usuarioId = acesso.autenticar(autorizacao).getId();
+        // stream().map(...).toList(): transforma cada Emprestimo num ResumoEmprestimo.
+        // this::resumir é uma referência ao método resumir desta classe.
         return circulacao.listarHistorico(usuarioId).stream()
                 .map(this::resumir)
                 .toList();
     }
 
+    // Converte um empréstimo no formato de resposta usado pela renovação e pelo histórico.
     private ResumoEmprestimo resumir(Emprestimo emprestimo) {
         return new ResumoEmprestimo(
                 emprestimo.getId(),
@@ -84,16 +99,20 @@ public class EmprestimoController {
                 emprestimo.getValorMulta());
     }
 
+    // Corpo do POST /emprestimos.
     public record DadosRetirada(Long usuarioId, String codigoExemplar) {
     }
 
+    // Resposta da retirada.
     public record RetiradaRegistrada(Long id, Long usuarioId, String codigoExemplar,
             LocalDate dataRetirada, LocalDate dataPrevistaDevolucao) {
     }
 
+    // Resposta da devolução.
     public record DevolucaoRegistrada(Long id, LocalDate dataDevolucao, BigDecimal valorMulta) {
     }
 
+    // Resposta da renovação e de cada item do histórico.
     public record ResumoEmprestimo(Long id, String tituloLivro, String codigoExemplar,
             LocalDate dataRetirada, LocalDate dataPrevistaDevolucao, LocalDate dataDevolucao,
             BigDecimal valorMulta) {

@@ -15,6 +15,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import javabook.usuarios.AcessoUsuario;
 
+// Controller dos relatórios gerenciais (RF13).
 @RestController
 @RequestMapping("/relatorios")
 public class RelatorioController {
@@ -27,6 +28,9 @@ public class RelatorioController {
         this.relatorios = relatorios;
     }
 
+    // GET /relatorios?inicio=2026-12-01&fim=2026-12-31 — só ADMIN.
+    // As duas datas são opcionais (required = false). @DateTimeFormat ISO.DATE
+    // converte o texto "2026-12-01" num LocalDate.
     @GetMapping
     public RelatorioGerencial consultar(
             @RequestHeader(name = HttpHeaders.AUTHORIZATION, required = false) String autorizacao,
@@ -36,10 +40,12 @@ public class RelatorioController {
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fim) {
         acesso.exigirAdministrador(autorizacao);
 
+        // Sem datas: usa o mês atual inteiro, do dia 1 ao último dia.
         if (inicio == null && fim == null) {
             YearMonth mesAtual = YearMonth.now();
             return relatorios.gerar(mesAtual.atDay(1), mesAtual.atEndOfMonth());
         }
+        // Só uma das datas, ou início depois do fim: erro 400.
         if (inicio == null || fim == null || inicio.isAfter(fim)) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST, "Informe as duas datas e use início anterior ou igual ao fim.");

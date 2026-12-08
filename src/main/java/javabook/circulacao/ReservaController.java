@@ -11,6 +11,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import javabook.usuarios.AcessoUsuario;
 
+// Controller da fila de reservas de um livro (RF08).
+// O endereço fica "dentro" do livro: /livros/3/reservas é a fila do livro 3.
 @RestController
 @RequestMapping("/livros/{livroId}/reservas")
 public class ReservaController {
@@ -23,15 +25,19 @@ public class ReservaController {
         this.circulacao = circulacao;
     }
 
+    // POST /livros/{livroId}/reservas — o leitor do token entra na fila. Responde 201.
+    // Não tem corpo: o livro vem do endereço e o leitor vem do token.
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ReservaRegistrada reservar(
             @RequestHeader(name = HttpHeaders.AUTHORIZATION, required = false) String autorizacao,
             @PathVariable("livroId") Long livroId) {
+        // autenticar() descobre o usuário (ou dá 401). As regras da fila ficam na Circulacao.
         Reserva reserva = circulacao.entrarNaFila(livroId, acesso.autenticar(autorizacao));
         return new ReservaRegistrada(reserva.getId(), livroId, reserva.getSituacao());
     }
 
+    // Resposta: o número da reserva, o livro e a situação (AGUARDANDO).
     public record ReservaRegistrada(Long id, Long livroId, SituacaoReserva situacao) {
     }
 }

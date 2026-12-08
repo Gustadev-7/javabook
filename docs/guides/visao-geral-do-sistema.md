@@ -78,10 +78,10 @@ sequenceDiagram
 
 Passo a passo:
 
-1. **O Spring recebe o pedido** e procura o método marcado com `@PostMapping` dentro do controller com `@RequestMapping("/emprestimos")`. Ele converte o JSON do corpo no record `DadosRetirada` sozinho ([EmprestimoController.java:32](../../src/main/java/javabook/circulacao/EmprestimoController.java#L32)).
-2. **O controller confere quem está pedindo** com `acesso.exigirEquipe(autorizacao)`. Sem token válido, responde 401. Com token de leitor, responde 403 ([AcessoUsuario.java:48](../../src/main/java/javabook/usuarios/AcessoUsuario.java#L48)).
-3. **O serviço aplica as regras** em `registrarRetirada` ([Circulacao.java:65](../../src/main/java/javabook/circulacao/Circulacao.java#L65)): confere se o usuário existe e é leitor, bloqueia o livro, encontra o exemplar e chama `exemplar.emprestar()`.
-4. **A entidade protege a própria regra.** `emprestar()` só funciona se a cópia estiver disponível. Se não estiver, lança `ExemplarIndisponivelException` ([Exemplar.java:60](../../src/main/java/javabook/catalogo/Exemplar.java#L60)). O serviço captura essa exceção e a transforma num 409 (conflito).
+1. **O Spring recebe o pedido** e procura o método marcado com `@PostMapping` dentro do controller com `@RequestMapping("/emprestimos")`. Ele converte o JSON do corpo no record `DadosRetirada` sozinho ([EmprestimoController.java:37](../../src/main/java/javabook/circulacao/EmprestimoController.java#L37)).
+2. **O controller confere quem está pedindo** com `acesso.exigirEquipe(autorizacao)`. Sem token válido, responde 401. Com token de leitor, responde 403 ([AcessoUsuario.java:62](../../src/main/java/javabook/usuarios/AcessoUsuario.java#L62)).
+3. **O serviço aplica as regras** em `registrarRetirada` ([Circulacao.java:82](../../src/main/java/javabook/circulacao/Circulacao.java#L82)): confere se o usuário existe e é leitor, bloqueia o livro, encontra o exemplar e chama `exemplar.emprestar()`.
+4. **A entidade protege a própria regra.** `emprestar()` só funciona se a cópia estiver disponível. Se não estiver, lança `ExemplarIndisponivelException` ([Exemplar.java:67](../../src/main/java/javabook/catalogo/Exemplar.java#L67)). O serviço captura essa exceção e a transforma num 409 (conflito).
 5. **O repositório grava** o novo `Emprestimo`, com prazo de 7 dias.
 6. **A transação termina.** Por causa do `@Transactional`, o empréstimo novo e a mudança na situação do exemplar são gravados **juntos**: ou os dois, ou nenhum.
 7. **O controller monta a resposta** com o record `RetiradaRegistrada`, e o Spring o converte em JSON com o código 201.
@@ -136,7 +136,7 @@ Os repositórios são **interfaces sem implementação**. Elas estendem `JpaRepo
 | `findByEmail(email)` | O usuário com esse e-mail, se existir |
 | `findFirstByLivroIdAndSituacaoOrderByFeitaEmAscIdAsc(...)` | A reserva mais antiga em espera para um livro |
 
-Quando o nome ficaria grande demais, o código usa `@Query` com a consulta escrita em JPQL, como em [EmprestimoRepository.java:27](../../src/main/java/javabook/circulacao/EmprestimoRepository.java#L27).
+Quando o nome ficaria grande demais, o código usa `@Query` com a consulta escrita em JPQL, como em [EmprestimoRepository.java:37](../../src/main/java/javabook/circulacao/EmprestimoRepository.java#L37).
 
 ### Dirty checking: por que não existe `save()` na atualização
 
@@ -164,7 +164,7 @@ Uma transação agrupa várias mudanças no banco como se fossem uma só: ou tod
 
 **Login e token.** `POST /usuarios/login` confere a senha e sorteia um **token** aleatório, válido por **24 horas**. O Postman recebe o token, e o banco guarda só o hash dele (SHA-256), pelo mesmo motivo da senha. Um login novo substitui o token anterior.
 
-**Usando o token.** Nas rotas protegidas, o Postman envia `Authorization: Bearer <token>`. O método `autenticar()` calcula o hash do token recebido e procura o usuário com esse hash e vencimento no futuro ([AcessoUsuario.java:24](../../src/main/java/javabook/usuarios/AcessoUsuario.java#L24)).
+**Usando o token.** Nas rotas protegidas, o Postman envia `Authorization: Bearer <token>`. O método `autenticar()` calcula o hash do token recebido e procura o usuário com esse hash e vencimento no futuro ([AcessoUsuario.java:30](../../src/main/java/javabook/usuarios/AcessoUsuario.java#L30)).
 
 **Papéis (RF03).** O enum `PapelUsuario` tem três valores:
 
@@ -191,7 +191,7 @@ Não existe rota para promover uma conta. Para a demonstração, a dupla promove
 
 **Livro e Exemplar.** O **livro** é a obra: título, autor, editora, ano, ISBN, sinopse, capa e categoria. O **exemplar** é a cópia física, com código próprio (como `JB-0001`) e situação própria. Um livro tem zero ou mais exemplares. A explicação completa está no guia [Livro e Exemplar](livro-e-exemplar.md).
 
-**Associação nos dois sentidos.** `Livro` tem uma `List<Exemplar>` (`@OneToMany`), e `Exemplar` aponta para o seu `Livro` (`@ManyToOne`). No banco, isso vira a coluna `livro_id` na tabela `exemplar`. O método `adicionarExemplar()` liga os dois lados de uma vez ([Livro.java:102](../../src/main/java/javabook/catalogo/Livro.java#L102)).
+**Associação nos dois sentidos.** `Livro` tem uma `List<Exemplar>` (`@OneToMany`), e `Exemplar` aponta para o seu `Livro` (`@ManyToOne`). No banco, isso vira a coluna `livro_id` na tabela `exemplar`. O método `adicionarExemplar()` liga os dois lados de uma vez ([Livro.java:114](../../src/main/java/javabook/catalogo/Livro.java#L114)).
 
 **Quantidade calculada.** A quantidade de exemplares do RF04 não é guardada. `contarExemplares()` e `contarExemplaresDisponiveis()` percorrem a lista e contam.
 
@@ -227,15 +227,15 @@ Se alguém tentar uma mudança proibida, a entidade lança uma exceção: `Exemp
 4. Se houver alguém na fila de reservas, a cópia é separada para a primeira pessoa (seção 5.4).
 5. Registra a data de devolução e calcula a multa.
 
-**Multa (RF11).** O empréstimo é gratuito. Depois do vencimento, a multa é de **R$ 1,00 por dia corrido de atraso**, calculada em `registrarDevolucao()` ([Emprestimo.java:60](../../src/main/java/javabook/circulacao/Emprestimo.java#L60)). Se a devolução for no prazo, a multa é zero. O valor usa `BigDecimal`, o tipo certo para dinheiro em Java, porque `double` tem erros de arredondamento.
+**Multa (RF11).** O empréstimo é gratuito. Depois do vencimento, a multa é de **R$ 1,00 por dia corrido de atraso**, calculada em `registrarDevolucao()` ([Emprestimo.java:76](../../src/main/java/javabook/circulacao/Emprestimo.java#L76)). Se a devolução for no prazo, a multa é zero. O valor usa `BigDecimal`, o tipo certo para dinheiro em Java, porque `double` tem erros de arredondamento.
 
-**Bloqueio do livro.** Toda operação de circulação começa com `bloquearLivro()`, que busca o livro com `@Lock(PESSIMISTIC_WRITE)` ([LivroRepository.java:19](../../src/main/java/javabook/catalogo/LivroRepository.java#L19)). Enquanto uma operação estiver em andamento, outra operação sobre o mesmo livro espera a primeira terminar. Isso evita, por exemplo, que dois operadores emprestem a mesma cópia ao mesmo tempo.
+**Bloqueio do livro.** Toda operação de circulação começa com `bloquearLivro()`, que busca o livro com `@Lock(PESSIMISTIC_WRITE)` ([LivroRepository.java:27](../../src/main/java/javabook/catalogo/LivroRepository.java#L27)). Enquanto uma operação estiver em andamento, outra operação sobre o mesmo livro espera a primeira terminar. Isso evita, por exemplo, que dois operadores emprestem a mesma cópia ao mesmo tempo.
 
 ### 5.4 Reservas, renovação e histórico (RF08, RF09, RF02)
 
 **Arquivos:** [`Reserva`](../../src/main/java/javabook/circulacao/Reserva.java), [`SituacaoReserva`](../../src/main/java/javabook/circulacao/SituacaoReserva.java), [`ReservaController`](../../src/main/java/javabook/circulacao/ReservaController.java), [`ReservaRepository`](../../src/main/java/javabook/circulacao/ReservaRepository.java) e os métodos de `Circulacao`.
 
-**Entrar na fila (RF08).** `POST /livros/{livroId}/reservas`, feito pelo próprio leitor. Regras ([Circulacao.java:47](../../src/main/java/javabook/circulacao/Circulacao.java#L47)):
+**Entrar na fila (RF08).** `POST /livros/{livroId}/reservas`, feito pelo próprio leitor. Regras ([Circulacao.java:57](../../src/main/java/javabook/circulacao/Circulacao.java#L57)):
 - só contas `LEITOR` entram na fila;
 - o livro precisa ter cópias, e **nenhuma** disponível. Se houver cópia livre, basta emprestar;
 - cada leitor pode ter só **uma** reserva pendente por livro.
@@ -255,7 +255,7 @@ Quando a cópia está separada (situação `RESERVADO`), só o leitor da vez con
 
 **Renovação (RF09).** `POST /emprestimos/{id}/renovacao`, feita pelo próprio leitor. O empréstimo precisa ser dele e estar em andamento, e o livro **não pode ter reservas pendentes**: se alguém está esperando, o livro precisa voltar. Cada renovação soma 7 dias à data prevista atual.
 
-**Histórico (RF02).** `GET /emprestimos/me` lista os empréstimos do leitor **do mais recente para o mais antigo**. O código usa uma **pilha** para inverter a ordem: o banco devolve do mais antigo para o mais recente, e cada `push` coloca o próximo no topo ([Circulacao.java:144](../../src/main/java/javabook/circulacao/Circulacao.java#L144)).
+**Histórico (RF02).** `GET /emprestimos/me` lista os empréstimos do leitor **do mais recente para o mais antigo**. O código usa uma **pilha** para inverter a ordem: o banco devolve do mais antigo para o mais recente, e cada `push` coloca o próximo no topo ([Circulacao.java:177](../../src/main/java/javabook/circulacao/Circulacao.java#L177)).
 
 ### 5.5 Avisos (RF12)
 
@@ -263,7 +263,7 @@ Quando a cópia está separada (situação `RESERVADO`), só o leitor da vez con
 
 Os avisos aparecem num **painel**, consultado em `GET /avisos/me`. O enunciado permite "e-mail ou painel".
 
-**Como são gerados.** O método `atualizar()` tem `@Scheduled` e roda sozinho **a cada minuto**, numa thread do agendador do Spring, separada das que atendem o Postman ([Avisos.java:36](../../src/main/java/javabook/avisos/Avisos.java#L36)). A cada execução, ele monta do zero um mapa com os avisos de cada leitor:
+**Como são gerados.** O método `atualizar()` tem `@Scheduled` e roda sozinho **a cada minuto**, numa thread do agendador do Spring, separada das que atendem o Postman ([Avisos.java:47](../../src/main/java/javabook/avisos/Avisos.java#L47)). A cada execução, ele monta do zero um mapa com os avisos de cada leitor:
 
 | Tipo | Quando aparece |
 | --- | --- |
@@ -285,7 +285,7 @@ Os avisos aparecem num **painel**, consultado em `GET /avisos/me`. O enunciado p
 | **Livros mais alugados** | Um `HashMap` conta as retiradas de cada livro no período. Depois, a lista é ordenada da maior quantidade para a menor |
 | **Usuários ativos** | Um `HashSet` guarda o ID de cada leitor que retirou algum livro no período. Como um conjunto não aceita repetição, o tamanho dele é o número de leitores diferentes |
 | **Inadimplência** | Lista os empréstimos atrasados hoje, com os dias de atraso, e soma as multas registradas nas devoluções do período |
-| **Movimentação do acervo** | Uma **matriz** `long[12][2]` por ano: uma linha por mês e duas colunas, retiradas e devoluções ([Relatorios.java:84](../../src/main/java/javabook/relatorios/Relatorios.java#L84)) |
+| **Movimentação do acervo** | Uma **matriz** `long[12][2]` por ano: uma linha por mês e duas colunas, retiradas e devoluções ([Relatorios.java:103](../../src/main/java/javabook/relatorios/Relatorios.java#L103)) |
 
 ## 6. Todas as rotas
 
@@ -330,10 +330,10 @@ A tabela segue os [conceitos exigidos](../requirements.md#conceitos-de-poo-exigi
 | 01 e 02 | Abstração | Cada classe representa só o que importa para a biblioteca. `Exemplar`, por exemplo, guarda código e situação, e não cor da capa ou número de páginas | ✅ |
 | 01 e 02 | Encapsulamento | Atributos `private`. Não há setters livres: a situação do exemplar só muda por `emprestar()`, `devolver()` e `reservar()`, e o perfil só por `atualizarPerfil()`. Métodos internos, como `registrarToken()`, só são visíveis dentro do pacote | ✅ |
 | 01 e 02 | Construtores | Cada entidade tem um construtor público para criar objetos novos e um `protected` sem parâmetros, que o JPA usa ao carregar do banco | ✅ |
-| 03 | Fundamentos e `String` | Métodos de `String` no tratamento dos dados: `strip()`, `toLowerCase()` e `isBlank()` ([UsuarioController.java:132](../../src/main/java/javabook/usuarios/UsuarioController.java#L132)) e `regionMatches()`, que confere o prefixo `Bearer` do token ([AcessoUsuario.java:25](../../src/main/java/javabook/usuarios/AcessoUsuario.java#L25)) | ✅ |
+| 03 | Fundamentos e `String` | Métodos de `String` no tratamento dos dados: `strip()`, `toLowerCase()` e `isBlank()` ([UsuarioController.java:163](../../src/main/java/javabook/usuarios/UsuarioController.java#L163)) e `regionMatches()`, que confere o prefixo `Bearer` do token ([AcessoUsuario.java:33](../../src/main/java/javabook/usuarios/AcessoUsuario.java#L33)) | ✅ |
 | 03 | `StringBuilder` e `StringBuffer` | Não são usados | ❌ |
 | 04 | Semântica de referência | `adicionarExemplar(exemplar)` recebe a referência ao objeto e o altera: quem chamou vê a mudança. O dirty checking também depende disso: o Hibernate acompanha o próprio objeto que entregou | ✅ |
-| 04 | Vetores | `byte[]` com os 32 bytes sorteados do token ([UsuarioController.java:124](../../src/main/java/javabook/usuarios/UsuarioController.java#L124)) | ✅ |
+| 04 | Vetores | `byte[]` com os 32 bytes sorteados do token ([UsuarioController.java:153](../../src/main/java/javabook/usuarios/UsuarioController.java#L153)) | ✅ |
 | 04 | Matrizes | `long[12][2]` da movimentação mensal nos relatórios | ✅ |
 | 05 | Passagem de parâmetros | Por referência: `adicionarExemplar(Exemplar exemplar)`. Por valor: `renovar(int dias)`, em que alterar `dias` dentro do método não afetaria quem chamou | ✅ |
 | 06 | Associação de objetos | `Livro` ↔ `Exemplar` (bidirecional), `Emprestimo` → `Usuario` e `Exemplar`, `Reserva` → `Usuario`, `Livro` e `Exemplar` | ✅ |
@@ -345,7 +345,7 @@ A tabela segue os [conceitos exigidos](../requirements.md#conceitos-de-poo-exigi
 | 08 | Conjuntos | `HashSet` com os leitores ativos (`Relatorios`) | ✅ |
 | 08 | Fila (`Queue`) | A fila de reservas existe, mas a ordem vem pronta do banco. Nenhuma `Queue` Java é usada | ❌ |
 | 09 | Polimorfismo | Não aparece: nenhum método é sobrescrito com comportamentos diferentes em classes do sistema | ❌ |
-| 10 | Tratamento de exceções | Exceções próprias (`ExemplarIndisponivelException`, `ExemplarNaoEmprestadoException`), `try/catch` que transforma uma exceção do domínio num erro HTTP ([Circulacao.java:85](../../src/main/java/javabook/circulacao/Circulacao.java#L85)) e `ResponseStatusException` em todos os erros da API | ✅ |
+| 10 | Tratamento de exceções | Exceções próprias (`ExemplarIndisponivelException`, `ExemplarNaoEmprestadoException`), `try/catch` que transforma uma exceção do domínio num erro HTTP ([Circulacao.java:106](../../src/main/java/javabook/circulacao/Circulacao.java#L106)) e `ResponseStatusException` em todos os erros da API | ✅ |
 | 11 | Threads | O agendador roda os avisos numa thread separada, com `volatile` e listas que não podem ser alteradas. O bloqueio do livro protege pedidos simultâneos. Não há criação explícita de thread no código | ⚠️ |
 
 **O que ainda falta** (herança e interface próprias, polimorfismo, `Queue` e `StringBuilder`) precisa entrar antes da entrega, num lugar natural do domínio, conforme o [registro de decisões](../decisions.md). Uma ideia que cobriria três conceitos de uma vez: uma interface de aviso com mais de uma implementação (por exemplo, painel e e-mail), usada de forma polimórfica pelos avisos (RF12).

@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import javabook.usuarios.AcessoUsuario;
 
+// Controller do painel de avisos (RF12).
 @RestController
 @RequestMapping("/avisos")
 public class AvisoController {
@@ -22,6 +23,8 @@ public class AvisoController {
         this.avisos = avisos;
     }
 
+    // GET /avisos/me — avisos do dono do token.
+    // Não consulta o banco: lê a última lista que o agendador deixou pronta.
     @GetMapping("/me")
     public List<Aviso> consultar(
             @RequestHeader(name = HttpHeaders.AUTHORIZATION, required = false) String autorizacao) {
