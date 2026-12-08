@@ -649,11 +649,17 @@ Código: [Relatorios.java:97](../../src/main/java/javabook/relatorios/Relatorios
 
 ---
 
-## Etapa 6 — Conceitos de POO no JavaBook
+## Etapa 6 — Conceitos de POO com os termos das aulas
 
-Antes desta etapa, releia a seção de conceitos de POO da [Visão geral do sistema](visao-geral-do-sistema.md) e a tabela de [conceitos exigidos](../requirements.md).
+O professor vai perguntar usando os termos dos slides, principalmente das Unidades 07 (Herança e Interface) e 09 (Polimorfismo). Esta etapa usa as mesmas palavras dos slides. Cada resposta diz onde o conceito aparece no JavaBook ou, quando ele ainda não aparece, admite isso e explica como seria.
 
-### 🟢 6.1 Dê um exemplo de classe, objeto, atributo e método no JavaBook.
+Antes de começar, releia os slides das Unidades 07 e 09 e a seção de conceitos de POO da [Visão geral do sistema](visao-geral-do-sistema.md).
+
+> Coleções (Unidade 08), exceções (Unidade 10) e threads (Unidade 11) já foram vistas nas Etapas 3, 4 e 5. Esta etapa se concentra nos outros conceitos.
+
+### Classes, objetos e passagem de parâmetros (Unidades 01 a 05)
+
+#### 🟢 6.1 Dê um exemplo de classe, objeto, atributo e método no JavaBook.
 
 <details>
 <summary>Ver resposta</summary>
@@ -666,7 +672,7 @@ Antes desta etapa, releia a seção de conceitos de POO da [Visão geral do sist
 Código: [Livro.java:20](../../src/main/java/javabook/catalogo/Livro.java#L20)
 </details>
 
-### 🟢 6.2 Onde o projeto usa `enum`? Cite três.
+#### 🟢 6.2 Onde o projeto usa `enum`? Cite três.
 
 <details>
 <summary>Ver resposta</summary>
@@ -676,17 +682,7 @@ Código: [Livro.java:20](../../src/main/java/javabook/catalogo/Livro.java#L20)
 Código: [PapelUsuario.java:5](../../src/main/java/javabook/usuarios/PapelUsuario.java#L5)
 </details>
 
-### 🟢 6.3 Por que as entidades têm um construtor `protected` vazio, além do construtor com parâmetros?
-
-<details>
-<summary>Ver resposta</summary>
-
-O JPA precisa de um construtor sem parâmetros para criar o objeto ao carregar uma linha do banco. Ele é `protected` para que o resto do código não crie, por engano, um usuário ou livro vazio. Quem cadastra usa o construtor com parâmetros. Isso é **sobrecarga de construtores**.
-
-Código: [Usuario.java:56](../../src/main/java/javabook/usuarios/Usuario.java#L56) e [Usuario.java:60](../../src/main/java/javabook/usuarios/Usuario.java#L60)
-</details>
-
-### 🟡 6.4 Qual a diferença entre passar um `int` e passar um objeto para um método? Mostre um exemplo de cada no código.
+#### 🟡 6.3 Qual a diferença entre passar um `int` e passar um objeto para um método? Mostre um exemplo de cada no código.
 
 <details>
 <summary>Ver resposta</summary>
@@ -697,29 +693,275 @@ Código: [Usuario.java:56](../../src/main/java/javabook/usuarios/Usuario.java#L5
 Código: [Emprestimo.java:86](../../src/main/java/javabook/circulacao/Emprestimo.java#L86) e [Livro.java:114](../../src/main/java/javabook/catalogo/Livro.java#L114)
 </details>
 
-### 🟡 6.5 Por que o código compara IDs com `.equals()` e não com `==`?
+#### 🟡 6.4 Por que o código compara IDs com `.equals()` e não com `==`?
 
 <details>
 <summary>Ver resposta</summary>
 
-`Long` é um objeto, não um número primitivo. O `==` compara se são **o mesmo objeto na memória**, e dois `Long` com o mesmo valor podem ser objetos diferentes. O `.equals()` compara o **valor**.
+É a **semântica de referência** da Unidade 04. `Long` é um objeto, não um número primitivo. O `==` compara se as duas variáveis apontam para **o mesmo objeto na memória**, e dois `Long` com o mesmo valor podem ser objetos diferentes. O `.equals()` compara o **valor**.
 
 Código: [Circulacao.java:203](../../src/main/java/javabook/circulacao/Circulacao.java#L203)
 </details>
 
-### 🟡 6.6 Os repositórios são interfaces. Que conceito de POO isso mostra? O projeto tem alguma interface **criada pela dupla** com mais de uma implementação?
+#### 🟡 6.5 O código usa `String`, mas nunca `StringBuilder`. Qual a diferença entre eles, e por que o `strip()` devolve um valor novo?
 
 <details>
 <summary>Ver resposta</summary>
 
-Mostra **interface** e **herança entre interfaces**: `UsuarioRepository extends JpaRepository<Usuario, Long>`. Também mostra **generics** (`<Usuario, Long>`). Quem implementa é o Spring Data, quando a aplicação sobe.
+`String` é **imutável**: depois de criada, não muda. Por isso `nome.strip()` não altera `nome`. Ele cria e devolve outra `String` sem os espaços das pontas. `StringBuilder` é mutável: serve para montar um texto aos poucos, com vários `append`, sem criar uma `String` nova a cada passo. `StringBuffer` faz o mesmo, mas é seguro para várias threads, e por isso é um pouco mais lento.
 
-Ainda **não** há uma interface criada pela dupla com várias implementações, nem polimorfismo de verdade. Esse é um ponto em aberto (veja a pergunta 6.8).
+O JavaBook não monta textos em partes, então ainda não precisou de `StringBuilder`.
+
+Código: [UsuarioController.java:164](../../src/main/java/javabook/usuarios/UsuarioController.java#L164)
+</details>
+
+### Herança (Unidade 07 A)
+
+#### 🟢 6.6 O que é herança? Onde o JavaBook usa `extends` entre classes? Diga qual é a superclasse e qual é a subclasse.
+
+<details>
+<summary>Ver resposta</summary>
+
+Herança é criar uma classe nova a partir de uma que já existe. A nova herda os atributos e os métodos da antiga e representa uma relação **"é um"**.
+
+No JavaBook, a herança entre classes aparece nas exceções do catálogo:
+
+- `ExemplarIndisponivelException extends IllegalStateException`
+- `ExemplarNaoEmprestadoException extends IllegalStateException`
+
+`IllegalStateException` é a **superclasse** (a classe mãe). As duas exceções são **subclasses** (classes filhas). `RuntimeException` também é superclasse delas, só que mais acima na hierarquia: é a mãe de `IllegalStateException`. "Exemplar indisponível **é um** estado inválido".
+
+Código: [ExemplarIndisponivelException.java:7](../../src/main/java/javabook/catalogo/ExemplarIndisponivelException.java#L7) e [ExemplarNaoEmprestadoException.java:6](../../src/main/java/javabook/catalogo/ExemplarNaoEmprestadoException.java#L6)
+</details>
+
+#### 🟢 6.7 O que faz a linha `super("Exemplar indisponível para empréstimo.")`?
+
+<details>
+<summary>Ver resposta</summary>
+
+Chama o **construtor da superclasse** (`IllegalStateException`) e passa a mensagem para ela. Quem guarda a mensagem é a classe mãe, e a filha não precisa repetir esse código: é o **reuso** dos slides.
+
+Código: [ExemplarIndisponivelException.java:11](../../src/main/java/javabook/catalogo/ExemplarIndisponivelException.java#L11)
+</details>
+
+#### 🟡 6.8 A classe `ExemplarIndisponivelException` não tem nenhum método `getMessage()`. Então como a `Circulacao` consegue chamar `erro.getMessage()`?
+
+<details>
+<summary>Ver resposta</summary>
+
+Porque o método foi **herdado**. `getMessage()` está declarado em `Throwable`, que fica lá no alto da hierarquia: `Throwable` → `Exception` → `RuntimeException` → `IllegalStateException` → `ExemplarIndisponivelException`. Toda subclasse ganha os métodos públicos das superclasses.
+
+Código: [Circulacao.java:110](../../src/main/java/javabook/circulacao/Circulacao.java#L110)
+</details>
+
+#### 🟡 6.9 A classe `Usuario` não tem `extends`. Ela herda de alguém?
+
+<details>
+<summary>Ver resposta</summary>
+
+Sim, de `Object`. Em Java, toda classe sem `extends` é subclasse de `Object` automaticamente. Por isso todo objeto já tem `equals()`, `toString()` e `getClass()`, mesmo sem escrevê-los.
+
+Os `record`s vão além: o Java **redefine sozinho** o `equals()`, o `hashCode()` e o `toString()` de cada record, para compararem e mostrarem os campos.
+
+Código: [Usuario.java:21](../../src/main/java/javabook/usuarios/Usuario.java#L21)
+</details>
+
+#### 🟡 6.10 Os slides dizem que `protected` deixa algo visível nas subclasses. Por que o construtor vazio das entidades é `protected`, e não `private` ou `public`?
+
+<details>
+<summary>Ver resposta</summary>
+
+- **Não é `public`** para o resto do código não criar, por engano, um usuário ou livro vazio.
+- **Não é `private`** porque o JPA precisa usá-lo para montar o objeto ao carregar uma linha do banco. Além disso, o Hibernate pode criar **subclasses** das entidades (chamadas *proxies*), e o construtor de uma subclasse sempre chama o da superclasse com `super()`. Com `private`, a subclasse não conseguiria.
+
+`protected` é o meio-termo: fechado para o resto do código e aberto para as subclasses e para o próprio pacote.
+
+Código: [Usuario.java:56](../../src/main/java/javabook/usuarios/Usuario.java#L56) e [Livro.java:57](../../src/main/java/javabook/catalogo/Livro.java#L57)
+</details>
+
+#### 🔴 6.11 O que é **redefinição** de método (sobrescrita)? O JavaBook tem algum método redefinido escrito pela dupla? Como seria um?
+
+<details>
+<summary>Ver resposta</summary>
+
+Redefinir é escrever na subclasse um método com a **mesma assinatura** de um método da superclasse. Para um objeto da subclasse, roda a versão da subclasse.
+
+O JavaBook **ainda não tem** nenhum método redefinido escrito pela dupla: não há nenhum `@Override` no código. As únicas redefinições são as que o Java faz sozinho nos `record`s (veja a 6.9).
+
+Um exemplo possível, numa das exceções:
+
+```java
+@Override
+public String getMessage() {
+    return "Atenção: " + super.getMessage();
+}
+```
+
+O `@Override` pede ao compilador para conferir se o método realmente existe na superclasse, e `super.getMessage()` chama a versão da classe mãe.
+</details>
+
+### Interface (Unidade 07 B)
+
+#### 🟢 6.12 Os slides dizem que os métodos de uma interface são implicitamente `public` e `abstract`. Onde isso aparece no `UsuarioRepository`?
+
+<details>
+<summary>Ver resposta</summary>
+
+Os métodos `existsByEmail`, `findByEmail` e `findByTokenHashAndTokenExpiraEmAfter` não têm a palavra `public` nem corpo `{ }`, e mesmo assim compilam. Numa interface, eles já são `public` e `abstract` sem precisar escrever: a interface só diz **o que** fazer, não **como**.
+
+Código: [UsuarioRepository.java:16](../../src/main/java/javabook/usuarios/UsuarioRepository.java#L16)
+</details>
+
+#### 🟡 6.13 Os repositórios são interfaces. Quem escreve a classe que implementa os métodos deles? Por que aqui aparece `extends`, e não `implements`?
+
+<details>
+<summary>Ver resposta</summary>
+
+O **Spring Data** cria a classe que implementa a interface quando a aplicação sobe. A dupla só declara os métodos.
+
+Aparece `extends` porque é uma **interface herdando de outra interface**: `UsuarioRepository extends JpaRepository<Usuario, Long>`. Assim ela ganha `save`, `findById` e outros métodos prontos. Uma **classe** usaria `implements` para implementar uma interface.
+
+O `<Usuario, Long>` são **generics**: dizem que a entidade é `Usuario` e o tipo do ID é `Long`.
 
 Código: [UsuarioRepository.java:12](../../src/main/java/javabook/usuarios/UsuarioRepository.java#L12)
 </details>
 
-### 🔴 6.7 Explique as lambdas e referências de método do código: `reserva -> reserva.separarExemplar(exemplar)`, `pilha::push` e `ExemplarIndisponivelException::new`.
+#### 🟡 6.14 `List`, `Map`, `Set` e `Deque` são interfaces do Java. Por que o código escreve `Map<Long, LivroEmprestado> ranking = new HashMap<>()`, e não `HashMap<...> ranking = new HashMap<>()`?
+
+<details>
+<summary>Ver resposta</summary>
+
+A variável tem o tipo da **interface** (`Map`), e o objeto é de uma **classe que implementa a interface** (`HashMap`). O resto do método só usa o que a interface promete (`compute`, `values`...). Se um dia trocarmos `HashMap` por `TreeMap`, só a linha do `new` muda.
+
+O mesmo padrão aparece em outros lugares:
+
+| Interface | Classe que implementa | Onde |
+|---|---|---|
+| `Map` | `HashMap` e `TreeMap` | [Relatorios.java:47](../../src/main/java/javabook/relatorios/Relatorios.java#L47) e [Relatorios.java:53](../../src/main/java/javabook/relatorios/Relatorios.java#L53) |
+| `Set` | `HashSet` | [Relatorios.java:50](../../src/main/java/javabook/relatorios/Relatorios.java#L50) |
+| `List` | `ArrayList` | [Livro.java:54](../../src/main/java/javabook/catalogo/Livro.java#L54) |
+| `Deque` | `ArrayDeque` | [Circulacao.java:179](../../src/main/java/javabook/circulacao/Circulacao.java#L179) |
+
+Isso já é o começo do polimorfismo (veja a 6.18).
+</details>
+
+#### 🔴 6.15 Qual a diferença entre uma interface e uma classe abstrata? O JavaBook tem alguma interface ou classe abstrata **criada pela dupla**?
+
+<details>
+<summary>Ver resposta</summary>
+
+| | Interface | Classe abstrata |
+|---|---|---|
+| Palavra-chave | `interface`, usada com `implements` | `abstract class`, usada com `extends` |
+| Atributos | Só constantes (`public static final`) | Pode ter atributos normais, inclusive `protected` |
+| Métodos | Diz o que fazer, sem o como | Pode misturar métodos prontos e métodos `abstract` |
+| Quantas por classe | Uma classe pode implementar várias | Uma classe só pode estender uma |
+| Pode dar `new`? | Não | Não |
+
+Nos slides, o exemplo do banco usa as duas juntas: a interface `InterfaceConta` define as operações, a classe abstrata `Conta` implementa a parte comum, e `ContaCorrente`, `Poupanca` e `Ouro` completam o resto.
+
+O JavaBook **ainda não tem** nenhuma interface criada pela dupla com `implements`, nem classe abstrata. Os repositórios são interfaces, mas quem as implementa é o Spring. Veja na 6.21 uma ideia de como incluir as duas coisas.
+</details>
+
+### Polimorfismo (Unidade 09)
+
+#### 🟢 6.16 O que é **sobrecarga**? Mostre dois exemplos no JavaBook.
+
+<details>
+<summary>Ver resposta</summary>
+
+Sobrecarga é usar o **mesmo nome** para operações diferentes, que se distinguem pelos parâmetros.
+
+1. **Construtores de `Usuario`:** um sem parâmetros (para o JPA) e outro com nome, e-mail e hash da senha (para o cadastro).
+2. **Construtores de `ResponseStatusException`:** o `AcessoUsuario` usa a versão com 2 parâmetros (status e mensagem). A `Circulacao` usa a versão com 3 (status, mensagem e a exceção original).
+
+O Java escolhe qual versão chamar olhando a quantidade e os tipos dos argumentos.
+
+Código: [Usuario.java:56](../../src/main/java/javabook/usuarios/Usuario.java#L56), [Usuario.java:60](../../src/main/java/javabook/usuarios/Usuario.java#L60), [AcessoUsuario.java:56](../../src/main/java/javabook/usuarios/AcessoUsuario.java#L56) e [Circulacao.java:110](../../src/main/java/javabook/circulacao/Circulacao.java#L110)
+</details>
+
+#### 🟡 6.17 O que é **coerção**? Encontre um exemplo no cálculo da multa.
+
+<details>
+<summary>Ver resposta</summary>
+
+Coerção é a **conversão automática de tipo**, sem typecast. Em `Math.max(0, ChronoUnit.DAYS.between(...))`, o `between` devolve um `long`, e o `0` é um `int`. O Java converte o `0` para `long` sozinho, e então usa a versão de `Math.max` para dois `long`.
+
+Outro exemplo: em `total.retiradas() + 1`, o `1` (`int`) vira `long` para somar com `retiradas()`.
+
+Código: [Emprestimo.java:80](../../src/main/java/javabook/circulacao/Emprestimo.java#L80) e [Relatorios.java:100](../../src/main/java/javabook/relatorios/Relatorios.java#L100)
+</details>
+
+#### 🟡 6.18 O que é polimorfismo de **inclusão**? Onde ele já acontece no JavaBook, mesmo sem uma interface da dupla?
+
+<details>
+<summary>Ver resposta</summary>
+
+É quando um lugar que espera um tipo `T` aceita um objeto de um subtipo de `T`. "Onde se espera um valor do tipo X, pode-se receber um valor do tipo Y."
+
+Exemplos no JavaBook:
+
+- **Coleções:** a variável `Map` recebe um `HashMap` num lugar e um `TreeMap` em outro. O código chama `computeIfAbsent` do mesmo jeito, e cada classe faz do seu jeito (o `TreeMap` mantém a ordem, o `HashMap` não).
+- **Exceções:** um método que lança `ExemplarIndisponivelException` está lançando também um `IllegalStateException`, porque a filha **é uma** mãe. Um `catch (IllegalStateException erro)` pegaria as duas exceções do catálogo.
+
+Código: [Relatorios.java:47](../../src/main/java/javabook/relatorios/Relatorios.java#L47), [Relatorios.java:53](../../src/main/java/javabook/relatorios/Relatorios.java#L53) e [Circulacao.java:108](../../src/main/java/javabook/circulacao/Circulacao.java#L108)
+</details>
+
+#### 🔴 6.19 O campo `usuarios` do `AcessoUsuario` tem o tipo `UsuarioRepository`. Se você escrevesse `System.out.println(usuarios.getClass().getSimpleName())`, apareceria `UsuarioRepository`? Por quê?
+
+<details>
+<summary>Ver resposta</summary>
+
+Não. `UsuarioRepository` é uma interface, e não existe objeto de interface. O objeto é de uma classe que o Spring gerou para implementá-la, e o `getClass()` mostra a **classe real do objeto**, não o tipo da variável. Apareceria um nome gerado, parecido com `$Proxy123`.
+
+Isso é polimorfismo de inclusão: a variável é do tipo da interface, e o objeto é de uma classe que a implementa.
+
+Código: [AcessoUsuario.java:22](../../src/main/java/javabook/usuarios/AcessoUsuario.java#L22)
+</details>
+
+#### 🔴 6.20 O que fazem `instanceof` e o downcast? O JavaBook usa algum deles? Escreva um exemplo com as exceções do catálogo.
+
+<details>
+<summary>Ver resposta</summary>
+
+- **`instanceof`** pergunta se um objeto é de uma classe (ou de uma subclasse dela) e devolve `true` ou `false`.
+- **Downcast** é converter o objeto explicitamente com `(Classe) objeto`. Se o objeto não for daquele tipo, acontece uma `ClassCastException` durante a execução.
+
+O JavaBook **não usa** nenhum dos dois. Quem faz esse papel são os blocos `catch`, que já escolhem a exceção pelo tipo. Um exemplo de como seria:
+
+```java
+IllegalStateException erro = new ExemplarIndisponivelException();
+if (erro instanceof ExemplarIndisponivelException) {
+    ExemplarIndisponivelException indisponivel = (ExemplarIndisponivelException) erro;
+    System.out.println(indisponivel.getMessage());
+}
+```
+
+O `instanceof` vem antes para o cast nunca falhar.
+
+Atenção ao nome: nos slides, "downcast" aparece como a conversão para a própria classe ou para uma superclasse. Em muitos livros, converter para a superclasse se chama *upcast*, e converter para a subclasse (como no exemplo acima) se chama *downcast*. Use o termo do professor, mas saiba que essa diferença existe.
+</details>
+
+#### 🔴 6.21 Como você usaria interface, classe abstrata, herança e polimorfismo juntos para melhorar os avisos (RF12)? Descreva as classes, sem escrever o código completo.
+
+<details>
+<summary>Ver resposta</summary>
+
+Uma ideia, no mesmo formato do exemplo `ArrayList<Figura>` dos slides:
+
+1. **Interface `RegraDeAviso`** com o método `gerar(...)`, que devolve os avisos de um empréstimo.
+2. **Classe abstrata `RegraDeEmprestimo implements RegraDeAviso`**, com um atributo `protected` (por exemplo, o tipo do aviso) e um construtor.
+3. **Três subclasses:** `AvisoConfirmacao`, `AvisoVencimentoProximo` e `AvisoAtraso`. Cada uma chama `super(...)` no construtor e **redefine** `gerar` com `@Override`, com a sua própria regra.
+4. **O serviço `Avisos`** guarda uma `List<RegraDeAviso>` e, para cada empréstimo, chama `regra.gerar(...)` **sem saber qual classe está por trás**.
+
+O mesmo comando `gerar` faz coisas diferentes conforme o objeto: isso é polimorfismo. Para criar uma regra nova, bastaria uma subclasse nova, sem mexer no `Avisos`.
+
+Hoje esse trecho usa `if`/`else` dentro do `Avisos`. Antes de mudar o código, combinem com o Eric e registrem a decisão em `docs/decisions.md`.
+
+Código atual: [Avisos.java:56](../../src/main/java/javabook/avisos/Avisos.java#L56)
+</details>
+
+#### 🔴 6.22 Explique as lambdas e referências de método do código: `reserva -> reserva.separarExemplar(exemplar)`, `pilha::push` e `ExemplarIndisponivelException::new`.
 
 <details>
 <summary>Ver resposta</summary>
@@ -733,19 +975,13 @@ São formas curtas de passar uma função como parâmetro:
 Código: [Circulacao.java:147](../../src/main/java/javabook/circulacao/Circulacao.java#L147), [Circulacao.java:182](../../src/main/java/javabook/circulacao/Circulacao.java#L182) e [Circulacao.java:200](../../src/main/java/javabook/circulacao/Circulacao.java#L200)
 </details>
 
-### 🔴 6.8 Como você usaria **polimorfismo** para melhorar os avisos (RF12)? Descreva as classes, sem escrever o código completo.
+### Se o professor perguntar por um conceito que ainda falta
 
-<details>
-<summary>Ver resposta</summary>
+Hoje faltam no código da dupla: **redefinição com `@Override`**, **classe abstrata**, **interface com `implements`**, **polimorfismo com classes próprias**, **`instanceof`/downcast** e **`StringBuilder`**. Se a pergunta cair num desses, não invente. Responda em três passos:
 
-Uma ideia possível:
-
-1. Criar uma interface `CanalDeAviso` com o método `enviar(Usuario usuario, Aviso aviso)`.
-2. Criar duas implementações: `AvisoNoPainel` (guarda no mapa, como hoje) e `AvisoPorEmail` (enviaria um e-mail, ou só mostraria no console para a demonstração).
-3. O serviço `Avisos` recebe uma `List<CanalDeAviso>` e chama `canal.enviar(...)` para cada canal, **sem saber** qual classe está por trás.
-
-O mesmo comando `enviar` faz coisas diferentes conforme o objeto: isso é polimorfismo. Também cobriria o conceito de **interface criada pela dupla**, que hoje falta. Antes de implementar, combinem com o Eric e registrem a decisão em `docs/decisions.md`.
-</details>
+1. Diga com honestidade que o conceito ainda não está no código da dupla.
+2. Mostre onde algo parecido já acontece com classes do Java (coleções, exceções, repositórios do Spring).
+3. Explique onde e como vocês o usariam, como nas perguntas 6.11, 6.20 e 6.21.
 
 ---
 
@@ -767,4 +1003,5 @@ Você terminou o plano de estudos quando conseguir:
 
 - responder às perguntas 🟢 e 🟡 de todas as etapas sem abrir a resposta;
 - explicar pelo menos metade das perguntas 🔴 com suas palavras;
+- explicar herança, interface e polimorfismo com os termos dos slides, dizendo onde cada um aparece no JavaBook e o que ainda falta;
 - mostrar no Postman o caminho de um empréstimo, da retirada à multa.
